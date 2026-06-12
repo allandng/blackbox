@@ -1,0 +1,15 @@
+# environments / caches
+.venv/
+__pycache__/
+*.egg-info/
+.DS_Store
+
+# vendored model weights: too large for git; fetch once and verify the
+# SHA256 pinned in ROADMAP_STATUS.md (see README quick start)
+models/
+
+# local data (never commit telemetry)
+*.db
+*.db-wal
+*.db-shm
+drain3_state.json

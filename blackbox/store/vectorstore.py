@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
 import sqlite3
 import struct
@@ -51,8 +52,7 @@ class VectorStore:
       - sqlite-vec virtual table (preferred; needs an interpreter built with
         --enable-loadable-sqlite-extensions)
       - plain BLOB column + brute-force cosine scan in Python (fallback;
-        zero native deps, fine for low millions of small vectors — and the
-        candidate set is usually time-pre-filtered anyway)
+        zero native deps; scans only the vectors inside the time window)
 
     All calls funnel through asyncio.to_thread; a single writer connection
     in WAL mode is plenty at log volumes.
@@ -120,61 +120,74 @@ class VectorStore:
         until: float | None = None,
         k: int = 20,
     ) -> list[dict]:
-        """Hybrid retrieval: vector + FTS5 candidate lists fused with
-        Reciprocal Rank Fusion, then time-filtered. Either leg may be None."""
+        """Hybrid retrieval over events with since <= ts < until: vector and
+        FTS5 candidate lists fused with Reciprocal Rank Fusion. Either leg may
+        be None."""
         return await asyncio.to_thread(
             self._search, query_embedding, keywords, since, until, k
         )
 
     def _search(self, emb, keywords, since, until, k) -> list[dict]:
+        since = -math.inf if since is None else since
+        until = math.inf if until is None else until
         ranks: dict[int, float] = {}
         RRF_K = 60
+        legs = []
         if emb is not None:
-            for rank, rowid in enumerate(self._vector_candidates(emb, k * 3)):
-                ranks[rowid] = ranks.get(rowid, 0) + 1 / (RRF_K + rank)
+            legs.append(self._vector_candidates(emb, since, until, k * 3))
         if keywords:
-            rows = self.db.execute(
-                "SELECT rowid FROM events_fts WHERE events_fts MATCH ? "
-                "ORDER BY rank LIMIT ?",
-                (keywords, k * 3),
-            ).fetchall()
-            for rank, (rowid,) in enumerate(rows):
+            legs.append(self._fts_candidates(keywords, since, until, k * 3))
+        for leg in legs:
+            for rank, rowid in enumerate(leg):
                 ranks[rowid] = ranks.get(rowid, 0) + 1 / (RRF_K + rank)
-        if not ranks:
-            return []
 
-        ids = sorted(ranks, key=ranks.get, reverse=True)
-        placeholders = ",".join("?" * len(ids))
-        clauses, params = [f"id IN ({placeholders})"], list(ids)
-        if since is not None:
-            clauses.append("ts >= ?")
-            params.append(since)
-        if until is not None:
-            clauses.append("ts <= ?")
-            params.append(until)
+        ids = sorted(ranks, key=ranks.get, reverse=True)[:k]
         rows = self.db.execute(
             f"SELECT id, ts, source, proc, raw, text FROM events "
-            f"WHERE {' AND '.join(clauses)}",
-            params,
+            f"WHERE id IN ({','.join('?' * len(ids))})",
+            ids,
         ).fetchall()
         rows.sort(key=lambda r: ranks[r[0]], reverse=True)
         return [
             dict(zip(("id", "ts", "source", "proc", "raw", "text"), r))
-            for r in rows[:k]
+            for r in rows
         ]
 
-    def _vector_candidates(self, emb: bytes, n: int) -> list[int]:
+    # Both legs filter by time before they rank. Filtering after LIMIT would
+    # let similar events outside the window use up every candidate slot.
+
+    def _fts_candidates(self, keywords: str, since: float, until: float,
+                        n: int) -> list[int]:
+        # CROSS JOIN pins the join order: one FTS scan, then a ts lookup per
+        # match. The planner could otherwise run MATCH once per event.
+        rows = self.db.execute(
+            "SELECT e.id FROM events_fts CROSS JOIN events e "
+            "ON e.id = events_fts.rowid "
+            "WHERE events_fts MATCH ? AND e.ts >= ? AND e.ts < ? "
+            "ORDER BY events_fts.rank LIMIT ?",
+            (keywords, since, until, n),
+        )
+        return [rowid for (rowid,) in rows]
+
+    def _vector_candidates(self, emb: bytes, since: float, until: float,
+                           n: int) -> list[int]:
         if self._vec:
+            # vec0 applies "rowid IN (...)" during the KNN scan, not after it.
             rows = self.db.execute(
-                "SELECT rowid FROM events_vec WHERE embedding MATCH ? "
-                "ORDER BY distance LIMIT ?",
-                (emb, n),
-            ).fetchall()
-            return [r[0] for r in rows]
+                "SELECT rowid FROM events_vec WHERE embedding MATCH ? AND k = ? "
+                "AND rowid IN (SELECT id FROM events WHERE ts >= ? AND ts < ?) "
+                "ORDER BY distance",
+                (emb, n, since, until),
+            )
+            return [rowid for (rowid,) in rows]
         # Brute-force: embeddings are L2-normalized, so dot product = cosine.
         q = struct.unpack(f"{self.dim}f", emb)
         scored = []
-        for rowid, blob in self.db.execute("SELECT id, embedding FROM embeddings"):
+        for rowid, blob in self.db.execute(
+            "SELECT m.id, m.embedding FROM events e JOIN embeddings m ON m.id = e.id "
+            "WHERE e.ts >= ? AND e.ts < ?",
+            (since, until),
+        ):
             v = struct.unpack(f"{self.dim}f", blob)
             scored.append((sum(a * b for a, b in zip(q, v)), rowid))
         scored.sort(reverse=True)

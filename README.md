@@ -86,7 +86,9 @@ blackbox/
 └── tests/
     ├── test_pipeline.py     # end-to-end: synthetic stream → store → search
     ├── test_semantic.py     # semantic retrieval quality (real model)
-    ├── test_llm.py          # time extraction, cited answers, refusal
+    ├── test_retrieval.py    # time filter inside both legs, both vector backends
+    ├── test_api.py          # /query: windows, keywords, citation report
+    ├── test_llm.py          # time extraction, loopback check, citations
     ├── test_hardening.py    # scrubbing, retention, cursor resume
     └── test_phase4.py       # netflow deltas, digest anomaly detection
 ```

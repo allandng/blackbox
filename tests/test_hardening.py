@@ -55,8 +55,9 @@ async def test_retention() -> None:
         # FTS must not serve ghosts of purged rows
         hits = await store.search(None, '"old"', k=10)
         assert hits == [], hits
-        # embeddings table purged too
-        n_emb = store.db.execute("SELECT count(*) FROM embeddings").fetchone()[0]
+        # embeddings purged too, whichever vector backend loaded
+        table = "events_vec" if store._vec else "embeddings"
+        n_emb = store.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
         assert n_emb == 3, n_emb
         store.close()
     print("ok  retention purges events + fts + embeddings")

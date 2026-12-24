@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -13,8 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from evals.answers import graded, report
-from evals.common import RESULTS, bootstrap
-from evals.corpus import build
+from evals.common import RESULTS, bootstrap, load_cases
+from evals.corpus import Corpus, build
 from evals.retrieval import MODES, summary
 
 
@@ -45,6 +46,8 @@ def retrieval(split: str) -> None:
     print("\npaired differences (95% interval)")
     for key, title in (("recall", "recall@20"), ("rr", "MRR")):
         print(paired(f"{title}: hybrid, after minus before", new["hybrid"], old["hybrid"], key))
+        true = "hybrid, true window"
+        print(paired(f"{title}: hybrid, after minus before, true window", new[true], old[true], key))
         print(paired(f"{title}: hybrid minus keyword, after", new["hybrid"], new["keyword"], key))
         print(paired(f"{title}: hybrid minus vector, after", new["hybrid"], new["vector"], key))
     print("\nrecall@20 after the fixes, by kind of question")
@@ -60,12 +63,28 @@ def retrieval(split: str) -> None:
               + "".join(f"{statistics.mean(c) if c else 0:>21.3f}" for c in cells))
 
 
+def masked_words(case: dict, corpus: Corpus) -> list[str]:
+    """Words of the question that the right log lines contain, but that template
+    mining or scrubbing removed from every copy the LLM can see."""
+    ids = case["meta"]["relevant_ids"]
+    original = " ".join(corpus.message(i) for i in ids).lower()
+    shown = " ".join(corpus.prompt_line(i) for i in ids).lower()
+    words = {w.strip("?,'.") for w in case["input"]["question"].lower().split()}
+    return sorted(w for w in words if (len(w) > 3 or w.isdigit())
+                  and re.search(rf"\b{re.escape(w)}\b", original) and w not in shown)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--split", choices=["dev", "test"], default="test")
     args = parser.parse_args()
     corpus = build()
     retrieval(args.split)
+    asked = [c for c in load_cases(args.split) if c["meta"]["relevant_ids"]]
+    lost = {c["id"]: words for c in asked if (words := masked_words(c, corpus))}
+    print(f"\nquestions about something the LLM is never shown: {len(lost)} of {len(asked)}")
+    for case_id, words in lost.items():
+        print(f"  {case_id}: {', '.join(words)}")
     for path in sorted(RESULTS.glob(f"answers-{args.split}-*.jsonl")):
         header, rows = load(path)
         print(f"\n{header['model']}: blackbox at {header['code']}, {args.split} split, "

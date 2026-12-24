@@ -328,8 +328,9 @@ def answer(llm: LLM, question: str, context: str) -> str:
     return llm.chat(_ANSWER_SYSTEM, user)
 
 
-_BRACKETS = re.compile(r"(\w?)[\[【]([^\[\]【】]{1,200})[\]】](:?)")
-_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?")
+BRACKETS = re.compile(r"(\w?)[\[【]([^\[\]【】]{1,200})[\]】](:?)")
+_TIMESTAMP = re.compile(
+    r"\d{4}-\d{2}-\d{2}|\d{1,2}-\d{1,2}(?=\s+\d{1,2}:)|\d{1,2}:\d{2}(?::\d{2})?")
 _ID_WORDS = re.compile(r"\b(?:events?|ids?|event_ids?|and|to)\b", re.I)
 _ID_LIST = re.compile(r"[\d\s,;&#:=^–-]*\d[\d\s,;&#:=^–-]*")
 
@@ -340,13 +341,15 @@ def check_citations(text: str, retrieved_ids: Iterable[int]) -> dict[str, list[i
 
     This checks that a cited event exists, not that it supports the claim. A
     quoted "HTTP [404]" looks the same as a citation and counts as one."""
-    found: set[int] = set()
-    for before, inside, colon in _BRACKETS.findall(text):
-        if before and colon:  # a quoted log prefix: "sshd[1234]:"
-            continue
-        ids = _ID_WORDS.sub(" ", _TIMESTAMP.sub(" ", inside))
-        if _ID_LIST.fullmatch(ids):
-            found.update(int(n) for n in re.findall(r"\d+", ids))
-    cited = sorted(found)
-    return {"cited": cited,
+    found = {n for m in BRACKETS.finditer(text) for n in bracket_ids(m)}
+    return {"cited": sorted(found),
             "unretrieved": sorted(found - set(retrieved_ids))}
+
+
+def bracket_ids(match: re.Match) -> list[int]:
+    """The event ids in one bracketed group, or [] if it is not a citation."""
+    before, inside, colon = match.groups()
+    if before and colon:  # a quoted log prefix: "sshd[1234]:"
+        return []
+    ids = _ID_WORDS.sub(" ", _TIMESTAMP.sub(" ", inside))
+    return [int(n) for n in re.findall(r"\d+", ids)] if _ID_LIST.fullmatch(ids) else []

@@ -216,6 +216,7 @@ def test_loopback_check_survives_python_O() -> None:
     ("Disk failed [7, 2026-06-12 02:14:03].", [7], []),
     ("The line was sshd[1234]: failed password [7]", [7], []),
     ("Disk failed[7]. In [9]: a retry.", [7, 9], []),
+    ("On [06-12 02:14] the disk failed [7].", [7], []),
     ("Disk failed.", [], []),
     ("At [2026-06-12 02:14:03] and [2026-06-12], [error 5] from [kernel].", [], []),
 ])

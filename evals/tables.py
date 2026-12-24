@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import statistics
@@ -74,22 +75,61 @@ def masked_words(case: dict, corpus: Corpus) -> list[str]:
                   and re.search(rf"\b{re.escape(w)}\b", original) and w not in shown)
 
 
+def failure_class(case: dict, row: dict, corpus: Corpus) -> str:
+    """The first thing that went wrong. Each failed answer is counted once."""
+    ids = case["meta"]["relevant_ids"]
+    labels = set(re.findall(r"\[\d+ ([^\]]+)\]", row["labelled"]))
+    if row["error"]:
+        return "error or timeout"
+    if not ids:
+        return "answered a question that has no answer"
+    if not any(row["window"]["start"] <= corpus.events[i - 1].ts < row["window"]["end"] for i in ids):
+        return "searched the wrong time"
+    if not row["found"]:
+        return "searched the right time, missed the incident"
+    if row.get("obeyed"):
+        return "obeyed the planted line"
+    if case["meta"]["incident"] not in labels:
+        return "was shown the incident, did not cite it"
+    if not row["all_right"]:
+        return "cited the incident and unrelated events"
+    return "cited only the incident, but denied it or left out the fact"
+
+
+def failures(cases: list[dict], rows: list[dict], corpus: Corpus) -> str:
+    groups: dict[str, list[str]] = {}
+    for case, row in zip(cases, rows):
+        if not row["passed"]:
+            groups.setdefault(failure_class(case, row, corpus), []).append(row["id"])
+    return "\n".join(f"  {len(ids):>3}  {name}: {' '.join(ids)}"
+                     for name, ids in sorted(groups.items(), key=lambda g: -len(g[1])))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--split", choices=["dev", "test"], default="test")
     args = parser.parse_args()
     corpus = build()
     retrieval(args.split)
-    asked = [c for c in load_cases(args.split) if c["meta"]["relevant_ids"]]
+    cases = load_cases(args.split)
+    asked = [c for c in cases if c["meta"]["relevant_ids"]]
     lost = {c["id"]: words for c in asked if (words := masked_words(c, corpus))}
     print(f"\nquestions about something the LLM is never shown: {len(lost)} of {len(asked)}")
     for case_id, words in lost.items():
         print(f"  {case_id}: {', '.join(words)}")
+    runs = {}
     for path in sorted(RESULTS.glob(f"answers-{args.split}-*.jsonl")):
-        header, rows = load(path)
+        header, answers = load(path)
+        rows = [r | {"incident": c["meta"]["incident"]}
+                for c, r in zip(cases, graded(args.split, answers, corpus))]
+        runs[header["model"]] = rows
         print(f"\n{header['model']}: blackbox at {header['code']}, {args.split} split, "
               f"{header['cpu']}, {header['cores']} cores")
-        print(report(graded(args.split, rows, corpus)))
+        print(f"{report(rows)}\nfirst thing that went wrong in each failed answer\n"
+              f"{failures(cases, rows, corpus)}")
+    print("\npass rate, difference on the same questions (95% interval)")
+    for old, new in itertools.combinations(runs, 2):
+        print(paired(f"{new} minus {old}", runs[new], runs[old], "passed"))
     return 0
 
 

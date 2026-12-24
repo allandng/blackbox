@@ -14,6 +14,9 @@ from urllib.parse import urlsplit
 
 log = logging.getLogger(__name__)
 
+# Never through a proxy: http_proxy would carry the logs off this machine.
+_direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
 
 class LLM:
     """Minimal client for a loopback OpenAI-compatible server (Ollama or
@@ -30,7 +33,7 @@ class LLM:
     def available(self) -> bool:
         try:
             req = urllib.request.Request(f"{self.base_url}/models")
-            with urllib.request.urlopen(req, timeout=2) as resp:
+            with _direct.open(req, timeout=2) as resp:
                 return resp.status == 200
         except (urllib.error.URLError, OSError):
             return False
@@ -51,7 +54,7 @@ class LLM:
             data=body,
             headers={"content-type": "application/json"},
         )
-        with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+        with _direct.open(req, timeout=self.timeout_s) as resp:
             data = json.load(resp)
         return data["choices"][0]["message"]["content"]
 

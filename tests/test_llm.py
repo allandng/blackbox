@@ -3,6 +3,11 @@
 model and a grounded, cited answer."""
 from __future__ import annotations
 
+import subprocess
+import sys
+
+import pytest
+
 from blackbox.config import Config
 from blackbox.llm import LLM, _json_block, answer, extract_hours_back
 
@@ -25,6 +30,41 @@ def test_units() -> None:
     assert _json_block('Sure! {"hours_back": 72} hope that helps') == {"hours_back": 72}
     assert _json_block("no json here") is None
     print("ok  extraction fast-paths + json parsing")
+
+
+@pytest.mark.parametrize("url", [
+    "http://localhost.example.com/v1",
+    "http://127.0.0.1.example.com/v1",
+    "http://localhost@example.com/v1",
+    "http://example.com/v1?via=localhost",
+    "http://example.com/127.0.0.1",
+    "http://10.0.0.5:11434/v1",
+    "http://0.0.0.0:11434/v1",
+    "ftp://127.0.0.1/v1",
+    "127.0.0.1:11434/v1",
+    "http://[::1/v1",
+    "",
+])
+def test_non_loopback_url_is_rejected(url) -> None:
+    with pytest.raises(ValueError):
+        LLM(url, "m")
+
+
+@pytest.mark.parametrize("url", [
+    "http://127.0.0.1:11434/v1",
+    "http://127.0.0.2:8080",
+    "http://localhost:11434/v1/",
+    "http://LOCALHOST:11434/v1",
+    "http://[::1]:8080/v1",
+])
+def test_loopback_url_is_accepted(url) -> None:
+    assert LLM(url, "m").base_url == url.rstrip("/")
+
+
+def test_loopback_check_survives_python_O() -> None:
+    code = "from blackbox.llm import LLM; LLM('http://example.com', 'm')"
+    proc = subprocess.run([sys.executable, "-O", "-c", code], capture_output=True, text=True)
+    assert proc.returncode != 0 and "ValueError" in proc.stderr
 
 
 def test_live() -> None:

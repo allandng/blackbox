@@ -7,6 +7,8 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import date, datetime, time as dtime, timedelta
+from ipaddress import ip_address
+from urllib.parse import urlsplit
 
 log = logging.getLogger(__name__)
 
@@ -18,8 +20,7 @@ class LLM:
     in the event store."""
 
     def __init__(self, base_url: str, model: str, timeout_s: float = 120.0):
-        assert "127.0.0.1" in base_url or "localhost" in base_url, \
-            "blackbox only talks to loopback LLMs"
+        _require_loopback(base_url)
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout_s = timeout_s
@@ -51,6 +52,18 @@ class LLM:
         with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
             data = json.load(resp)
         return data["choices"][0]["message"]["content"]
+
+
+def _require_loopback(url: str) -> None:
+    """Raises ValueError unless the URL's host is this machine."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    try:
+        loopback = host == "localhost" or ip_address(host).is_loopback
+    except ValueError:  # some other name
+        loopback = False
+    if parts.scheme not in ("http", "https") or not loopback:
+        raise ValueError(f"blackbox only talks to loopback LLMs, not {url!r}")
 
 
 # ---------------------------------------------------------------- filters

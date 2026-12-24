@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -97,8 +98,15 @@ async def stats():
 
 
 def _fts_or(question: str) -> str | None:
-    terms = ['"%s"' % w for w in question.split() if w.isalnum() and len(w) > 2]
-    return " OR ".join(terms) if terms else None
+    """Quoted terms split the way FTS5 splits them. A word with punctuation
+    inside ("10.0.0.1", "id_rsa") also searches as a phrase."""
+    terms: list[str] = []
+    for word in question.split():
+        parts = re.findall(r"[^\W_]+", word)
+        if len(parts) > 1:
+            terms.append(" ".join(parts))
+        terms += [p for p in parts if len(p) > 2]
+    return " OR ".join(f'"{t}"' for t in dict.fromkeys(terms)) or None
 
 
 def main() -> None:

@@ -59,6 +59,12 @@ class Corpus:
         return [i for i, (ev, r) in enumerate(zip(self.events, self.roles), 1)
                 if r == (role, incident) and span[0] <= ev.ts < span[1]]
 
+    def prompt_line(self, event_id: int) -> str:
+        """The event as `/query` shows it to the LLM."""
+        e = self.events[event_id - 1]
+        return (f"[{event_id}] {datetime.fromtimestamp(e.ts, TZ):%Y-%m-%d %H:%M:%S} "
+                f"({e.source}/{e.proc}) {e.text}")
+
     def sha256(self) -> str:
         rows = [(e.ts, e.source, e.proc, e.raw, e.text, r) for e, r in zip(self.events, self.roles)]
         return hashlib.sha256(json.dumps(rows).encode()).hexdigest()

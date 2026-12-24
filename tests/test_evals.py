@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from evals import build_cases, corpus as corpus_mod
+from evals.check_graders import check
 from evals.corpus import WEEK, at
 from evals.incidents import INCIDENTS
 from evals.questions import QUESTIONS
@@ -93,6 +94,11 @@ def test_every_grader_rejects_its_bad_examples(split, command):
     assert run.returncode == 0, run.stdout + run.stderr
     assert "0 with no `bad` example" in run.stdout or name == "lint"
     assert "WARN" not in run.stdout, run.stdout
+
+
+def test_graders_stay_as_hard_to_fool_as_they_were(corpus):
+    wrong = [r for r in check(corpus) if r["passed"] != r["should_pass"]]
+    assert len(wrong) <= 29, wrong
 
 
 def test_label_answer_names_what_each_citation_is(corpus):

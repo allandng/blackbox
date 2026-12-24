@@ -10,7 +10,7 @@ from datetime import datetime
 import pytest
 
 from blackbox.config import Config
-from blackbox.llm import LLM, TimeWindow, answer, extract_window
+from blackbox.llm import LLM, TimeWindow, answer, check_citations, extract_window
 
 
 NOON = datetime(2026, 6, 10, 12, 0)  # a Wednesday, local time
@@ -160,6 +160,19 @@ def test_loopback_check_survives_python_O() -> None:
     code = "from blackbox.llm import LLM; LLM('http://example.com', 'm')"
     proc = subprocess.run([sys.executable, "-O", "-c", code], capture_output=True, text=True)
     assert proc.returncode != 0 and "ValueError" in proc.stderr
+
+
+@pytest.mark.parametrize("text, cited, unretrieved", [
+    ("Disk failed [7], then again [9].", [7, 9], []),
+    ("Disk failed [7, 9].", [7, 9], []),
+    ("Disk failed [7][8].", [7, 8], [8]),
+    ("Disk failed [id 7] and [events: 9 and 12].", [7, 9, 12], [12]),
+    ("Disk failed [7-9].", [7, 9], []),
+    ("Disk failed.", [], []),
+    ("At [2026-06-12 02:14:03] and [2026-06-12], [error 5] from [kernel].", [], []),
+])
+def test_check_citations(text, cited, unretrieved) -> None:
+    assert check_citations(text, [7, 9]) == {"cited": cited, "unretrieved": unretrieved}
 
 
 def test_live() -> None:

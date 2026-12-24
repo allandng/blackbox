@@ -5,6 +5,7 @@ import logging
 import re
 import urllib.error
 import urllib.request
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time as dtime, timedelta
 from ipaddress import ip_address
@@ -276,3 +277,19 @@ def answer(llm: LLM, question: str, context: str) -> str:
                 "window, so I can't answer that from local telemetry.")
     user = f"Events:\n{context}\n\nQuestion: {question}"
     return llm.chat(_ANSWER_SYSTEM, user)
+
+
+# [42], [42, 43], [id 42], [#42] or [42-45]. Not [2026-06-12] or [error 5].
+_ID = r"#?\d+(?:\s*[-–]\s*#?\d+)?"
+_CITATION = re.compile(
+    rf"\[\s*(?:(?:event\s+)?ids?|events?)?[\s:]*({_ID}(?:\s*(?:,|;|and|&)\s*{_ID})*)\s*\]", re.I)
+
+
+def check_citations(text: str, retrieved_ids: Iterable[int]) -> dict[str, list[int]]:
+    """The event ids an answer cites, and those among them the model was never
+    shown. A range counts as its two endpoints. This checks that a cited event
+    exists, not that it supports the claim."""
+    cited = sorted({int(n) for group in _CITATION.findall(text)
+                    for n in re.findall(r"\d+", group)})
+    return {"cited": cited,
+            "unretrieved": sorted(set(cited) - set(retrieved_ids))}

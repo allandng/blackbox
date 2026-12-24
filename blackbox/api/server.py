@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from ..config import Config
-from ..llm import LLM, TimeWindow, answer, extract_window
+from ..llm import LLM, TimeWindow, answer, check_citations, extract_window
 from ..pipeline.embedder import QUERY_PREFIX, embed_texts
 from ..store import VectorStore
 
@@ -82,6 +82,8 @@ async def query(q: Query):
     )
     return {
         "answer": answered,
+        "citations": (None if answered is None else
+                      check_citations(answered, (h["id"] for h in hits))),
         "window": asdict(window),
         "hits": hits,
         "context": context,

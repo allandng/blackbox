@@ -36,7 +36,7 @@ class SyntheticCollector(Collector):
         await asyncio.sleep(3600)   # then idle like a real stream
 
 
-async def _run() -> None:
+async def test_pipeline_end_to_end() -> None:
     now = time.time()
     events = [
         Event(source="shell", raw=": 0:0;git push", proc="git",
@@ -91,4 +91,4 @@ async def _run() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(_run())
+    asyncio.run(test_pipeline_end_to_end())

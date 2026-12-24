@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 
 # vendored model weights: too large for git; fetch once and verify the
-# SHA256 pinned in ROADMAP_STATUS.md (see README quick start)
+# SHA256 pinned in docs/ROADMAP_STATUS.md (see README quick start)
 models/
 
 # local data (never commit telemetry)

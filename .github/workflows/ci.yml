@@ -1,0 +1,63 @@
+name: ci
+
+# The answer evals are not here on purpose. They need a multi-gigabyte model
+# and hours of CPU, and a small model's wording changes between runs, so a red
+# build would not mean a broken commit. Run them by hand: see docs/EVALS.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.11"}
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: macos-latest, python: "3.13"}  # the only one that runs nettop
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[test]'
+      - name: sqlite-vec must load on Linux, or half the search tests mean nothing
+        if: runner.os == 'Linux'
+        run: python -c "import sqlite3, sqlite_vec; d = sqlite3.connect(':memory:'); d.enable_load_extension(True); sqlite_vec.load(d)"
+      - run: python -m pytest
+      - run: python evals/build_cases.py --check
+
+  retrieval-eval:
+    runs-on: ubuntu-latest
+    env:
+      MODEL: models/bge-small-en-v1.5
+      SHA256: ea1d11a3f23d14fe09fc1826fc7944e89c09a634d2217d57a21dd136805ee3e8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e '.[ml,test]'
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: bge-small-en-v1.5-${{ env.SHA256 }}
+      - name: Fetch the embedding model once and check its hash
+        run: |
+          test -d "$MODEL" || python -c "from sentence_transformers import SentenceTransformer as S; S('BAAI/bge-small-en-v1.5').save('$MODEL')"
+          echo "$SHA256  $MODEL/model.safetensors" | sha256sum --check
+      - run: python tests/test_semantic.py
+      - name: Retrieval eval, dev split, against the committed run
+        run: python evals/retrieval.py --gate

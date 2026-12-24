@@ -21,7 +21,7 @@ class Daemon:
     """Wires collectors -> bounded queue -> batcher -> embedder -> store.
 
     Single event loop for all I/O; the only CPU-heavy stage (embedding)
-    lives in the Embedder's worker process. See ARCHITECTURE.md §1.
+    lives in the Embedder's worker process. See docs/ARCHITECTURE.md §1.
     """
 
     def __init__(self, cfg: Config, collectors: list[Collector] | None = None):

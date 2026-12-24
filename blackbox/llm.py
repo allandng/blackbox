@@ -329,7 +329,8 @@ def answer(llm: LLM, question: str, context: str) -> str:
 
 
 BRACKETS = re.compile(r"(\w?)[\[【]([^\[\]【】]{1,200})[\]】](:?)")
-_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?")
+_TIMESTAMP = re.compile(
+    r"\d{4}-\d{2}-\d{2}|\d{1,2}-\d{1,2}(?=\s+\d{1,2}:)|\d{1,2}:\d{2}(?::\d{2})?")
 _ID_WORDS = re.compile(r"\b(?:events?|ids?|event_ids?|and|to)\b", re.I)
 _ID_LIST = re.compile(r"[\d\s,;&#:=^–-]*\d[\d\s,;&#:=^–-]*")
 

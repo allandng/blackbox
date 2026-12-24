@@ -79,8 +79,7 @@ CASES: list[tuple[str, list[str]]] = [
 
 async def run() -> None:
     if not MODEL_DIR.is_dir():
-        print(f"SKIP: no model at {MODEL_DIR}")
-        return
+        raise SystemExit(f"FAIL: no embedding model at {MODEL_DIR}")
     now = time.time()
     texts = [t for t, _ in CASES]
     events = []

@@ -5,6 +5,8 @@ import logging
 import re
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
+from datetime import date, datetime, time as dtime, timedelta
 
 log = logging.getLogger(__name__)
 
@@ -53,49 +55,183 @@ class LLM:
 
 # ---------------------------------------------------------------- filters
 
-# Fast-path: common relative-time phrasings cost zero LLM calls. The LLM
-# only sees questions these miss.
+@dataclass(frozen=True)
+class TimeWindow:
+    """Epoch seconds, start <= ts < end. `how` records which path chose it."""
+    start: float
+    end: float
+    how: str
+
+
+# Common phrasings cost zero LLM calls. The LLM only sees questions these miss.
+_NUMBERS: dict[str, float] = {w: n for n, w in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve thirteen "
+    "fourteen fifteen sixteen seventeen eighteen nineteen".split(), 1)}
+for _n, _tens in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2):
+    _NUMBERS |= {f"{_tens} {w}": _n * 10 + _NUMBERS[w] for w in list(_NUMBERS)[:9]}
+    _NUMBERS[_tens] = _n * 10
+_NUMBERS |= {"a": 1, "an": 1, "couple": 2, "few": 3, "half": 0.5, "half a": 0.5, "half an": 0.5}
+_COUNT = (r"(?:a\s+)?(\d+(?:\.\d+)?|"
+          + "|".join(w.replace(" ", r"[\s-]")
+                     for w in sorted(_NUMBERS, key=len, reverse=True))
+          + r")(?:\s+of)?")
+_UNIT = r"(minute|min|hour|hr|day|week)s?\b"
 _UNIT_S = {"minute": 60, "min": 60, "hour": 3600, "hr": 3600,
            "day": 86400, "week": 604800}
-_REL = re.compile(
-    r"\b(?:last|past|previous)\s+(\d+)?\s*(minute|min|hour|hr|day|week)s?\b", re.I
-)
-_NAMED = {
-    "today": 18.0, "this morning": 12.0, "tonight": 6.0,
-    "overnight": 12.0, "last night": 16.0, "yesterday": 48.0,
-    "this week": 168.0, "recently": 4.0,
-}
+_LAST = re.compile(rf"\b(?:last|past|previous)\s+(?:{_COUNT}\s*)?{_UNIT}")
+_AGO = re.compile(rf"\b{_COUNT}\s*{_UNIT}\s+ago\b")
+_NAMED = re.compile(r"\b(today|this morning|tonight|overnight|last night|"
+                    r"yesterday|this week|recently)\b")
+_NAMED_ROLLING_H = {"this week": 168, "recently": 4}
+# "since yesterday" and "worse than yesterday" also need everything up to now.
+_UP_TO_NOW = re.compile(
+    r"\bsince\b|\b(?:than|vs\.?|compared (?:to|with))\s+(?:yesterday|last|the)\b")
+
+_CLOCK = r"(noon|midnight|\d{1,2}(?::\d{2})?)(?![\d:])\s*([ap]\.?m\b\.?)?"
+_CLOCK_RANGE = re.compile(
+    rf"\bbetween\s+{_CLOCK}\s+and\s+{_CLOCK}(?![\w:])"
+    rf"|(?<![\w:.-]){_CLOCK}\s*(?:to|until|till|-|–)\s*{_CLOCK}(?![\w:-])")
+# Days the regexes cannot place. A clock range next to one of these must not be
+# read as today's.
+_OTHER_DAY = re.compile(
+    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}"
+    r"|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d"
+    r"|\d{1,2}(?:st|nd|rd|th))\b")
 
 _EXTRACT_SYSTEM = """You extract a search time window from questions about \
 system/computer activity. Respond with ONLY a JSON object, no prose:
-{"hours_back": <number>}
-hours_back = how far back to search. Default 24 if the question gives no \
-time hint. Examples:
-"why was my fan loud two days ago" -> {"hours_back": 72}
-"any disk errors" -> {"hours_back": 24}
-"what did I install this month" -> {"hours_back": 720}"""
+{"start_hours_ago": <number>, "end_hours_ago": <number>}
+start_hours_ago = how long ago the window begins. end_hours_ago = how long ago \
+it ends, 0 for now. Use 24 and 0 if the question gives no time hint. Examples:
+"why was my fan loud five days ago" -> {"start_hours_ago": 132, "end_hours_ago": 108}
+"any disk errors" -> {"start_hours_ago": 24, "end_hours_ago": 0}
+"what did I install this month" -> {"start_hours_ago": 720, "end_hours_ago": 0}"""
 
 
-def extract_hours_back(question: str, llm: LLM | None) -> tuple[float, str]:
-    """Returns (hours_back, how). Regex fast-path first; LLM for the rest;
-    24h default when neither applies."""
-    q = question.lower()
-    if m := _REL.search(q):
-        n = float(m.group(1) or 1)
-        return n * _UNIT_S[m.group(2)] / 3600, "regex"
-    for phrase, hours in _NAMED.items():
-        if phrase in q:
-            return hours, "regex"
+def extract_window(question: str, llm: LLM | None, now: float) -> TimeWindow:
+    """Regexes first; LLM for the rest; the last 24h when neither applies.
+    Days and clock times are local."""
+    if span := _regex_window(question.lower(), now):
+        return TimeWindow(*span, "regex")
     if llm is not None:
         try:
-            raw = llm.chat(_EXTRACT_SYSTEM, question, max_tokens=50)
+            local = f"{datetime.fromtimestamp(now):%A %Y-%m-%d %H:%M}"
+            raw = llm.chat(_EXTRACT_SYSTEM, f"Current time: {local}\n{question}",
+                           max_tokens=50)
             if obj := _json_block(raw):
-                hours = float(obj["hours_back"])
-                if 0 < hours <= 24 * 365:
-                    return hours, "llm"
+                start_h = float(obj["start_hours_ago"])
+                end_h = float(obj.get("end_hours_ago", 0))
+                if 0 <= end_h < start_h <= 24 * 365:
+                    return TimeWindow(now - start_h * 3600, now - end_h * 3600, "llm")
         except Exception as exc:
             log.warning("time extraction failed (%s); defaulting to 24h", exc)
-    return 24.0, "default"
+    return TimeWindow(now - 86400, now, "default")
+
+
+Span = tuple[float, float]  # epoch seconds, end exclusive
+
+
+def _regex_window(q: str, now: float) -> Span | None:
+    """The span covering every time phrase in the question, or None."""
+    q = q.replace("day before yesterday", "2 days ago")
+    today = datetime.fromtimestamp(now).date()
+    rolling: list[Span] = []
+    days: list[tuple[date, Span]] = []  # keeps the date, to place clock ranges
+    for count, unit in _LAST.findall(q):
+        rolling.append((now - _number(count) * _UNIT_S[unit], now))
+    for count, unit in _AGO.findall(q):
+        n = _number(count)
+        if unit == "day" and n >= 1:
+            day = today - timedelta(days=int(n))
+            days.append((day, (_at(day, 0), _at(day, 24))))
+        else:  # "3 hours ago" is approximate: allow half as much either side
+            ago = n * _UNIT_S[unit]
+            rolling.append((now - 1.5 * ago, now - 0.5 * ago))
+    for phrase in _NAMED.findall(q):
+        if phrase in _NAMED_ROLLING_H:
+            rolling.append((now - _NAMED_ROLLING_H[phrase] * 3600, now))
+        else:
+            days.append(_named_day(phrase, today, now))
+
+    clock = _clock_range(q)
+    if clock and not rolling and len(days) <= 1:
+        if not days and _OTHER_DAY.search(q):
+            return None
+        return _place_clock_range(*clock, days[0] if days else None, today, now)
+    spans = rolling + [span for _, span in days]
+    if not spans:
+        return None
+    end = now if _UP_TO_NOW.search(q) else max(e for _, e in spans)
+    return min(s for s, _ in spans), end
+
+
+def _at(day: date, hours: float) -> float:
+    """Epoch time of a local wall-clock hour; hours may pass 24."""
+    return (datetime.combine(day, dtime()) + timedelta(hours=hours)).timestamp()
+
+
+def _named_day(phrase: str, today: date, now: float) -> tuple[date, Span]:
+    yesterday = today - timedelta(days=1)
+    if phrase == "yesterday":
+        return yesterday, (_at(yesterday, 0), _at(today, 0))
+    if phrase in ("last night", "overnight"):
+        return yesterday, (_at(yesterday, 18), min(now, _at(today, 8)))
+    if phrase == "tonight":  # the most recent evening, so it works after midnight
+        day = today if now >= _at(today, 18) else yesterday
+        return day, (_at(day, 18), now)
+    if phrase == "this morning":
+        return today, (_at(today, 0), min(now, _at(today, 12)))
+    return today, (_at(today, 0), now)
+
+
+def _number(word: str) -> float:
+    word = re.sub(r"[\s-]+", " ", word)
+    n = _NUMBERS[word] if word in _NUMBERS else float(word or 1)
+    return min(n, 3650)  # keeps absurd counts inside datetime's range
+
+
+def _clock_range(q: str) -> tuple[float, float] | None:
+    """Hours from midnight for "between 2pm and 3pm" or "14:00-15:30". The end
+    passes 24 when the range crosses midnight."""
+    for m in _CLOCK_RANGE.finditer(q):
+        t1, ap1, t2, ap2 = m.groups()[:4] if m[1] else m.groups()[4:]
+        guess = bool(ap1 or ap2 or {t1, t2} & {"noon", "midnight"})
+        if not guess and ":" not in t1 + t2:
+            continue  # "between 2 and 3 errors"
+        # With am/pm on one side only, the shortest reading wins: "11 to 1pm"
+        # is 11am, "10pm to 2" ends at 2am.
+        ranges = [(start, start + ((end - start) % 24 or 24))
+                  for start in _clock_hours(t1, ap1, guess)
+                  for end in _clock_hours(t2, ap2, guess)]
+        if ranges:
+            return min(ranges, key=lambda r: r[1] - r[0])
+    return None
+
+
+def _clock_hours(text: str, meridiem: str | None, guess: bool) -> list[float]:
+    """Hours of the day this clock time could mean; empty if it is not one."""
+    if text in ("noon", "midnight"):
+        return [12.0 if text == "noon" else 0.0]
+    hour, minute = int(text.split(":")[0]), int(text.partition(":")[2] or 0)
+    if hour > 23 or minute > 59:
+        return []
+    if not 1 <= hour <= 12 or not (meridiem or guess):
+        return [hour + minute / 60]
+    halves = (meridiem[0],) if meridiem else ("a", "p")
+    return [hour % 12 + (12 if h == "p" else 0) + minute / 60 for h in halves]
+
+
+def _place_clock_range(start: float, end: float, named: tuple[date, Span] | None,
+                       today: date, now: float) -> Span:
+    """Put a clock range on the day the question names, else on its most recent
+    occurrence."""
+    if named is not None:
+        day, (earliest, _) = named
+        if _at(day, start) < earliest:  # "last night between 1am and 3am"
+            day += timedelta(days=1)
+    else:
+        day = today if _at(today, start) <= now else today - timedelta(days=1)
+    return _at(day, start), _at(day, end)
 
 
 def _json_block(text: str) -> dict | None:

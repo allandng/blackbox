@@ -3,13 +3,14 @@ from __future__ import annotations
 import asyncio
 import time
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from datetime import datetime
 
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 from ..config import Config
-from ..llm import LLM, answer, extract_hours_back
+from ..llm import LLM, TimeWindow, answer, extract_window
 from ..pipeline.embedder import QUERY_PREFIX, embed_texts
 from ..store import VectorStore
 
@@ -48,10 +49,11 @@ class Query(BaseModel):
 async def query(q: Query):
     """Full loop: time-range extraction -> hybrid retrieval (vector + FTS,
     RRF) -> chronological context -> cited answer from the local LLM."""
+    now = time.time()
     if q.hours is not None:
-        hours, how = q.hours, "explicit"
+        window = TimeWindow(now - q.hours * 3600, now, "explicit")
     else:
-        hours, how = await asyncio.to_thread(extract_hours_back, q.question, llm)
+        window = await asyncio.to_thread(extract_window, q.question, llm, now)
 
     emb = await asyncio.to_thread(
         embed_texts, [QUERY_PREFIX + q.question], cfg.embed_dim
@@ -59,7 +61,8 @@ async def query(q: Query):
     hits = await store.search(
         query_embedding=emb[0],
         keywords=_fts_or(q.question),
-        since=time.time() - hours * 3600,
+        since=window.start,
+        until=window.end,
         k=q.k,
     )
     # Chronological order with absolute timestamps: the LLM reasons over
@@ -78,7 +81,7 @@ async def query(q: Query):
     )
     return {
         "answer": answered,
-        "window": {"hours_back": hours, "how": how},
+        "window": asdict(window),
         "hits": hits,
         "context": context,
     }

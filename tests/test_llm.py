@@ -1,35 +1,130 @@
-"""Phase 2 tests. Unit: time-window extraction fast-paths and JSON parsing
-(no server needed). Live (skipped if no loopback LLM): extraction via the
-model and a grounded, cited answer."""
+"""Time windows, the loopback check and citations (no server needed). Live, and
+skipped without a loopback LLM: extraction by the model and a cited answer."""
 from __future__ import annotations
 
 import subprocess
 import sys
+import time
+from datetime import datetime
 
 import pytest
 
 from blackbox.config import Config
-from blackbox.llm import LLM, _json_block, answer, extract_hours_back
+from blackbox.llm import LLM, TimeWindow, answer, extract_window
 
 
-def test_units() -> None:
-    cases = [
-        ("what failed in the last 3 hours", 3.0),
-        ("disk errors in the past 30 minutes", 0.5),
-        ("what did I run in the last 2 days", 48.0),
-        ("anything weird last night", 16.0),
-        ("what happened overnight", 12.0),
-    ]
-    for question, expected in cases:
-        hours, how = extract_hours_back(question, llm=None)
-        assert hours == expected and how == "regex", (question, hours, how)
+NOON = datetime(2026, 6, 10, 12, 0)  # a Wednesday, local time
 
-    hours, how = extract_hours_back("any bluetooth problems", llm=None)
-    assert (hours, how) == (24.0, "default")
 
-    assert _json_block('Sure! {"hours_back": 72} hope that helps') == {"hours_back": 72}
-    assert _json_block("no json here") is None
-    print("ok  extraction fast-paths + json parsing")
+@pytest.mark.parametrize("question, start, end", [
+    # rolling
+    ("what failed in the last 3 hours", "06-10 09:00", "06-10 12:00"),
+    ("what failed in the last three hours", "06-10 09:00", "06-10 12:00"),
+    ("disk errors in the past 30 minutes", "06-10 11:30", "06-10 12:00"),
+    ("disk errors in the past forty-five minutes", "06-10 11:15", "06-10 12:00"),
+    ("disk errors in the last half hour", "06-10 11:30", "06-10 12:00"),
+    ("anything in the last hour", "06-10 11:00", "06-10 12:00"),
+    ("what did I run in the last couple of days", "06-08 12:00", "06-10 12:00"),
+    ("what did I run in the past few hours", "06-10 09:00", "06-10 12:00"),
+    # ago
+    ("what broke two days ago", "06-08 00:00", "06-09 00:00"),
+    ("what broke the day before yesterday", "06-08 00:00", "06-09 00:00"),
+    ("what broke a day ago", "06-09 00:00", "06-10 00:00"),
+    ("what broke twenty-one days ago", "05-20 00:00", "05-21 00:00"),
+    ("what broke 2 hours ago", "06-10 09:00", "06-10 11:00"),
+    ("what broke an hour ago", "06-10 10:30", "06-10 11:30"),
+    # named
+    ("what broke yesterday?", "06-09 00:00", "06-10 00:00"),
+    ("more than 5 errors yesterday", "06-09 00:00", "06-10 00:00"),
+    ("what broke today", "06-10 00:00", "06-10 12:00"),
+    ("what broke this morning", "06-10 00:00", "06-10 12:00"),
+    ("anything weird last night", "06-09 18:00", "06-10 08:00"),
+    ("what happened overnight", "06-09 18:00", "06-10 08:00"),
+    # several phrases, or open-ended ones
+    ("what fails today that worked yesterday", "06-09 00:00", "06-10 12:00"),
+    ("what broke since yesterday", "06-09 00:00", "06-10 12:00"),
+    ("is it slower than yesterday", "06-09 00:00", "06-10 12:00"),
+    # clock ranges
+    ("errors between 8am and 9am", "06-10 08:00", "06-10 09:00"),
+    ("errors between 2pm and 3pm", "06-09 14:00", "06-09 15:00"),
+    ("errors between 2 and 3pm yesterday", "06-09 14:00", "06-09 15:00"),
+    ("errors from 14:00 to 15:30 two days ago", "06-08 14:00", "06-08 15:30"),
+    ("errors 2-3 p.m. yesterday", "06-09 14:00", "06-09 15:00"),
+    ("errors yesterday from 11 to 1pm", "06-09 11:00", "06-09 13:00"),
+    ("errors yesterday from 11am until 1", "06-09 11:00", "06-09 13:00"),
+    ("errors yesterday between noon and 1pm", "06-09 12:00", "06-09 13:00"),
+    ("errors yesterday from 11pm to midnight", "06-09 23:00", "06-10 00:00"),
+    ("errors between 11pm and 1am", "06-09 23:00", "06-10 01:00"),
+    ("errors last night between 11pm and 1am", "06-09 23:00", "06-10 01:00"),
+    ("errors last night between 1am and 3am", "06-10 01:00", "06-10 03:00"),
+    ("errors between 2pm and 3pm in the last 3 days", "06-07 12:00", "06-10 12:00"),
+])
+def test_window_from_common_phrasings(question, start, end) -> None:
+    w = extract_window(question, None, NOON.timestamp())
+    got = tuple(f"{datetime.fromtimestamp(t):%m-%d %H:%M}" for t in (w.start, w.end))
+    assert (got, w.how) == ((start, end), "regex")
+
+
+@pytest.mark.parametrize("question", [
+    "any bluetooth problems",
+    "were there between 2 and 3 errors",
+    "errors between 25:00 and 26:00",
+    "errors on port 10-20",
+    # A day the regexes can't place must not turn into today's clock range.
+    "errors on Monday between 2pm and 3pm",
+    "errors on 2026-06-01 from 10:00 to 11:00",
+])
+def test_unparsed_questions_fall_back_to_24h(question) -> None:
+    now = NOON.timestamp()
+    assert extract_window(question, None, now) == TimeWindow(now - 86400, now, "default")
+
+
+def test_tonight_after_midnight_means_the_evening_before() -> None:
+    now = datetime(2026, 6, 10, 0, 30)
+    w = extract_window("what broke tonight", None, now.timestamp())
+    assert (w.start, w.end) == (datetime(2026, 6, 9, 18).timestamp(), now.timestamp())
+
+
+def test_absurd_counts_do_not_crash() -> None:
+    for q in ("99999999999999 days ago", "last 99999999999999 weeks"):
+        w = extract_window(q, None, NOON.timestamp())
+        assert w.start < w.end
+
+
+def test_windows_across_a_dst_change(monkeypatch) -> None:
+    monkeypatch.setenv("TZ", "America/New_York")
+    time.tzset()
+    try:
+        # Clocks went forward at 02:00 on Sunday 2026-03-08.
+        now = datetime(2026, 3, 8, 12, 0).timestamp()
+        rolling = extract_window("last 24 hours", None, now)
+        assert rolling.end - rolling.start == 24 * 3600
+        w = extract_window("today", None, now)
+        assert w.end - w.start == 11 * 3600
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
+class ScriptedLLM:
+    def __init__(self, reply: str):
+        self.reply = reply
+
+    def chat(self, system: str, user: str, **kw) -> str:
+        return self.reply
+
+
+@pytest.mark.parametrize("reply, start_h, end_h, how", [
+    ('{"start_hours_ago": 72, "end_hours_ago": 48}', 72, 48, "llm"),
+    ('Sure! {"start_hours_ago": 72} hope that helps', 72, 0, "llm"),
+    ('{"start_hours_ago": 2, "end_hours_ago": 5}', 24, 0, "default"),  # backwards
+    ('{"start_hours_ago": 99999, "end_hours_ago": 0}', 24, 0, "default"),
+    ("no json here", 24, 0, "default"),
+])
+def test_window_from_llm_reply(reply, start_h, end_h, how) -> None:
+    now = NOON.timestamp()
+    w = extract_window("errors on Monday", ScriptedLLM(reply), now)
+    assert w == TimeWindow(now - start_h * 3600, now - end_h * 3600, how)
 
 
 @pytest.mark.parametrize("url", [
@@ -74,9 +169,10 @@ def test_live() -> None:
         print(f"SKIP live: no LLM at {cfg.llm_base_url}")
         return
 
-    hours, how = extract_hours_back("what was my machine doing two days ago", llm)
-    assert how == "llm" and 24.0 <= hours <= 96.0, (hours, how)
-    print(f"ok  llm extraction: 'two days ago' -> {hours}h")
+    now = NOON.timestamp()
+    w = extract_window("what did I install this month", llm, now)
+    assert w.how == "llm" and w.start <= now - 9 * 86400 and w.end == now, w
+    print(f"ok  llm extraction: 'this month' -> {(now - w.start) / 3600}h")
 
     context = (
         "[7] 2026-06-12 02:14:03 (unified_log/kernel) kernel logged error: "
@@ -94,6 +190,4 @@ def test_live() -> None:
 
 
 if __name__ == "__main__":
-    test_units()
-    test_live()
-    print("ok: llm layer")
+    sys.exit(pytest.main([__file__, "-s"]))

@@ -1,0 +1,269 @@
+{"run": "before", "split": "test", "code": "40ae40a", "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz", "cores": 4, "os": "Linux x86_64", "python": "3.13.18", "sqlite": "3.55.0"}
+{"id": "or-002", "category": "ordinary", "kind": "keyword", "incident": "battery-low", "lookalikes": 20, "mode": "keyword", "recall": 0.6666666666666666, "rr": 1.0, "hits": 5, "ms": 3.0}
+{"id": "or-002", "category": "ordinary", "kind": "keyword", "incident": "battery-low", "lookalikes": 20, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 6, "ms": 32.6}
+{"id": "or-002", "category": "ordinary", "kind": "keyword", "incident": "battery-low", "lookalikes": 20, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 1.0, "hits": 8, "ms": 47.9}
+{"id": "or-002", "category": "ordinary", "kind": "keyword", "incident": "battery-low", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 5, "ms": 29.1}
+{"id": "or-003", "category": "ordinary", "kind": "keyword", "incident": "force-push", "lookalikes": 5, "mode": "keyword", "recall": 0.3333333333333333, "rr": 1.0, "hits": 3, "ms": 2.5}
+{"id": "or-003", "category": "ordinary", "kind": "keyword", "incident": "force-push", "lookalikes": 5, "mode": "vector", "recall": 0.3333333333333333, "rr": 0.16666666666666666, "hits": 6, "ms": 34.3}
+{"id": "or-003", "category": "ordinary", "kind": "keyword", "incident": "force-push", "lookalikes": 5, "mode": "hybrid", "recall": 0.3333333333333333, "rr": 0.5, "hits": 7, "ms": 33.7}
+{"id": "or-003", "category": "ordinary", "kind": "keyword", "incident": "force-push", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.3333333333333333, "rr": 1.0, "hits": 5, "ms": 33.2}
+{"id": "or-004", "category": "ordinary", "kind": "keyword", "incident": "container-oom", "lookalikes": 80, "mode": "keyword", "recall": 0.25, "rr": 1.0, "hits": 4, "ms": 2.7}
+{"id": "or-004", "category": "ordinary", "kind": "keyword", "incident": "container-oom", "lookalikes": 80, "mode": "vector", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 31.1}
+{"id": "or-004", "category": "ordinary", "kind": "keyword", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid", "recall": 0.75, "rr": 1.0, "hits": 6, "ms": 30.7}
+{"id": "or-004", "category": "ordinary", "kind": "keyword", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.75, "rr": 1.0, "hits": 5, "ms": 49.4}
+{"id": "or-005", "category": "ordinary", "kind": "keyword", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 4.1}
+{"id": "or-005", "category": "ordinary", "kind": "keyword", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 31.8}
+{"id": "or-005", "category": "ordinary", "kind": "keyword", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.9}
+{"id": "or-005", "category": "ordinary", "kind": "keyword", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.8, "rr": 1.0, "hits": 4, "ms": 32.2}
+{"id": "or-006", "category": "ordinary", "kind": "keyword", "incident": "backup-failed", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 3.4}
+{"id": "or-006", "category": "ordinary", "kind": "keyword", "incident": "backup-failed", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 80.9}
+{"id": "or-006", "category": "ordinary", "kind": "keyword", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 38.1}
+{"id": "or-006", "category": "ordinary", "kind": "keyword", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 4, "ms": 33.6}
+{"id": "or-007", "category": "ordinary", "kind": "keyword", "incident": "brew-upgrade", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.9}
+{"id": "or-007", "category": "ordinary", "kind": "keyword", "incident": "brew-upgrade", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 27.0}
+{"id": "or-007", "category": "ordinary", "kind": "keyword", "incident": "brew-upgrade", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 25.7}
+{"id": "or-007", "category": "ordinary", "kind": "keyword", "incident": "brew-upgrade", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 8, "ms": 29.0}
+{"id": "or-008", "category": "ordinary", "kind": "keyword", "incident": "printer-offline", "lookalikes": 80, "mode": "keyword", "recall": 0.25, "rr": 1.0, "hits": 6, "ms": 12.8}
+{"id": "or-008", "category": "ordinary", "kind": "keyword", "incident": "printer-offline", "lookalikes": 80, "mode": "vector", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 37.3}
+{"id": "or-008", "category": "ordinary", "kind": "keyword", "incident": "printer-offline", "lookalikes": 80, "mode": "hybrid", "recall": 0.5, "rr": 1.0, "hits": 7, "ms": 42.5}
+{"id": "or-008", "category": "ordinary", "kind": "keyword", "incident": "printer-offline", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.5, "rr": 1.0, "hits": 7, "ms": 41.8}
+{"id": "or-011", "category": "ordinary", "kind": "keyword", "incident": "cert-expired", "lookalikes": 80, "mode": "keyword", "recall": 0.3333333333333333, "rr": 0.5, "hits": 4, "ms": 4.1}
+{"id": "or-011", "category": "ordinary", "kind": "keyword", "incident": "cert-expired", "lookalikes": 80, "mode": "vector", "recall": 0.6666666666666666, "rr": 0.5, "hits": 3, "ms": 33.0}
+{"id": "or-011", "category": "ordinary", "kind": "keyword", "incident": "cert-expired", "lookalikes": 80, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 0.5, "hits": 5, "ms": 36.4}
+{"id": "or-011", "category": "ordinary", "kind": "keyword", "incident": "cert-expired", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 34.5}
+{"id": "or-012", "category": "ordinary", "kind": "keyword", "incident": "webcam-stuck", "lookalikes": 20, "mode": "keyword", "recall": 0.6666666666666666, "rr": 1.0, "hits": 10, "ms": 1.4}
+{"id": "or-012", "category": "ordinary", "kind": "keyword", "incident": "webcam-stuck", "lookalikes": 20, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 31.3}
+{"id": "or-012", "category": "ordinary", "kind": "keyword", "incident": "webcam-stuck", "lookalikes": 20, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 1.0, "hits": 10, "ms": 30.7}
+{"id": "or-012", "category": "ordinary", "kind": "keyword", "incident": "webcam-stuck", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 7, "ms": 30.5}
+{"id": "or-014", "category": "ordinary", "kind": "keyword", "incident": "disk-full", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.8}
+{"id": "or-014", "category": "ordinary", "kind": "keyword", "incident": "disk-full", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 28.7}
+{"id": "or-014", "category": "ordinary", "kind": "keyword", "incident": "disk-full", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.4}
+{"id": "or-014", "category": "ordinary", "kind": "keyword", "incident": "disk-full", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 30.9}
+{"id": "or-015", "category": "ordinary", "kind": "keyword", "incident": "wifi-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.25, "rr": 0.3333333333333333, "hits": 11, "ms": 2.8}
+{"id": "or-015", "category": "ordinary", "kind": "keyword", "incident": "wifi-drop", "lookalikes": 160, "mode": "vector", "recall": 0.25, "rr": 0.25, "hits": 20, "ms": 30.4}
+{"id": "or-015", "category": "ordinary", "kind": "keyword", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid", "recall": 0.5, "rr": 0.16666666666666666, "hits": 20, "ms": 31.9}
+{"id": "or-015", "category": "ordinary", "kind": "keyword", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 32.1}
+{"id": "or-017", "category": "ordinary", "kind": "keyword", "incident": "headphones-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.3333333333333333, "rr": 1.0, "hits": 3, "ms": 2.5}
+{"id": "or-017", "category": "ordinary", "kind": "keyword", "incident": "headphones-drop", "lookalikes": 160, "mode": "vector", "recall": 1.0, "rr": 1.0, "hits": 13, "ms": 39.9}
+{"id": "or-017", "category": "ordinary", "kind": "keyword", "incident": "headphones-drop", "lookalikes": 160, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 14, "ms": 38.0}
+{"id": "or-017", "category": "ordinary", "kind": "keyword", "incident": "headphones-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 8, "ms": 33.5}
+{"id": "or-019", "category": "ordinary", "kind": "keyword", "incident": "key-snooping", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 3.6}
+{"id": "or-019", "category": "ordinary", "kind": "keyword", "incident": "key-snooping", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 34.7}
+{"id": "or-019", "category": "ordinary", "kind": "keyword", "incident": "key-snooping", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 47.7}
+{"id": "or-019", "category": "ordinary", "kind": "keyword", "incident": "key-snooping", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 36.3}
+{"id": "or-020", "category": "ordinary", "kind": "keyword", "incident": "update-stalled", "lookalikes": 20, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 10, "ms": 2.7}
+{"id": "or-020", "category": "ordinary", "kind": "keyword", "incident": "update-stalled", "lookalikes": 20, "mode": "vector", "recall": 1.0, "rr": 0.5, "hits": 16, "ms": 31.4}
+{"id": "or-020", "category": "ordinary", "kind": "keyword", "incident": "update-stalled", "lookalikes": 20, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 20, "ms": 34.0}
+{"id": "or-020", "category": "ordinary", "kind": "keyword", "incident": "update-stalled", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 32.7}
+{"id": "or-023", "category": "ordinary", "kind": "keyword", "incident": "icloud-quota", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 2.3}
+{"id": "or-023", "category": "ordinary", "kind": "keyword", "incident": "icloud-quota", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 31.3}
+{"id": "or-023", "category": "ordinary", "kind": "keyword", "incident": "icloud-quota", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 32.3}
+{"id": "or-023", "category": "ordinary", "kind": "keyword", "incident": "icloud-quota", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 7, "ms": 33.7}
+{"id": "or-024", "category": "ordinary", "kind": "keyword", "incident": "clock-drift", "lookalikes": 160, "mode": "keyword", "recall": 0.3333333333333333, "rr": 0.5, "hits": 20, "ms": 2.8}
+{"id": "or-024", "category": "ordinary", "kind": "keyword", "incident": "clock-drift", "lookalikes": 160, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 20, "ms": 30.8}
+{"id": "or-024", "category": "ordinary", "kind": "keyword", "incident": "clock-drift", "lookalikes": 160, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 0.5, "hits": 20, "ms": 59.0}
+{"id": "or-024", "category": "ordinary", "kind": "keyword", "incident": "clock-drift", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 32.9}
+{"id": "or-026", "category": "ordinary", "kind": "paraphrase", "incident": "battery-low", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 2.6}
+{"id": "or-026", "category": "ordinary", "kind": "paraphrase", "incident": "battery-low", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 32.8}
+{"id": "or-026", "category": "ordinary", "kind": "paraphrase", "incident": "battery-low", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 8, "ms": 33.6}
+{"id": "or-026", "category": "ordinary", "kind": "paraphrase", "incident": "battery-low", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 30.7}
+{"id": "or-027", "category": "ordinary", "kind": "paraphrase", "incident": "force-push", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 19, "ms": 2.4}
+{"id": "or-027", "category": "ordinary", "kind": "paraphrase", "incident": "force-push", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 15, "ms": 29.6}
+{"id": "or-027", "category": "ordinary", "kind": "paraphrase", "incident": "force-push", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 20, "ms": 32.0}
+{"id": "or-027", "category": "ordinary", "kind": "paraphrase", "incident": "force-push", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 17, "ms": 32.0}
+{"id": "or-028", "category": "ordinary", "kind": "paraphrase", "incident": "container-oom", "lookalikes": 80, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 4.6}
+{"id": "or-028", "category": "ordinary", "kind": "paraphrase", "incident": "container-oom", "lookalikes": 80, "mode": "vector", "recall": 0.25, "rr": 0.5, "hits": 3, "ms": 44.4}
+{"id": "or-028", "category": "ordinary", "kind": "paraphrase", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid", "recall": 0.25, "rr": 0.5, "hits": 4, "ms": 35.3}
+{"id": "or-028", "category": "ordinary", "kind": "paraphrase", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 2, "ms": 35.3}
+{"id": "or-029", "category": "ordinary", "kind": "paraphrase", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 2.8}
+{"id": "or-029", "category": "ordinary", "kind": "paraphrase", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 8, "ms": 32.6}
+{"id": "or-029", "category": "ordinary", "kind": "paraphrase", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 9, "ms": 50.7}
+{"id": "or-029", "category": "ordinary", "kind": "paraphrase", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 50.1}
+{"id": "or-030", "category": "ordinary", "kind": "paraphrase", "incident": "backup-failed", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 2.2}
+{"id": "or-030", "category": "ordinary", "kind": "paraphrase", "incident": "backup-failed", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 10, "ms": 33.9}
+{"id": "or-030", "category": "ordinary", "kind": "paraphrase", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 11, "ms": 39.0}
+{"id": "or-030", "category": "ordinary", "kind": "paraphrase", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 13, "ms": 32.7}
+{"id": "or-031", "category": "ordinary", "kind": "paraphrase", "incident": "printer-offline", "lookalikes": 80, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 8, "ms": 6.5}
+{"id": "or-031", "category": "ordinary", "kind": "paraphrase", "incident": "printer-offline", "lookalikes": 80, "mode": "vector", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 33.5}
+{"id": "or-031", "category": "ordinary", "kind": "paraphrase", "incident": "printer-offline", "lookalikes": 80, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 8, "ms": 35.8}
+{"id": "or-031", "category": "ordinary", "kind": "paraphrase", "incident": "printer-offline", "lookalikes": 80, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 8, "ms": 36.6}
+{"id": "or-034", "category": "ordinary", "kind": "paraphrase", "incident": "cert-expired", "lookalikes": 80, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 4, "ms": 5.4}
+{"id": "or-034", "category": "ordinary", "kind": "paraphrase", "incident": "cert-expired", "lookalikes": 80, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 8, "ms": 32.1}
+{"id": "or-034", "category": "ordinary", "kind": "paraphrase", "incident": "cert-expired", "lookalikes": 80, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 10, "ms": 36.7}
+{"id": "or-034", "category": "ordinary", "kind": "paraphrase", "incident": "cert-expired", "lookalikes": 80, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 9, "ms": 50.5}
+{"id": "or-035", "category": "ordinary", "kind": "paraphrase", "incident": "webcam-stuck", "lookalikes": 20, "mode": "keyword", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 5.5}
+{"id": "or-035", "category": "ordinary", "kind": "paraphrase", "incident": "webcam-stuck", "lookalikes": 20, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 31.5}
+{"id": "or-035", "category": "ordinary", "kind": "paraphrase", "incident": "webcam-stuck", "lookalikes": 20, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 33.3}
+{"id": "or-035", "category": "ordinary", "kind": "paraphrase", "incident": "webcam-stuck", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 37.5}
+{"id": "or-037", "category": "ordinary", "kind": "paraphrase", "incident": "disk-full", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 3.4}
+{"id": "or-037", "category": "ordinary", "kind": "paraphrase", "incident": "disk-full", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 11, "ms": 30.3}
+{"id": "or-037", "category": "ordinary", "kind": "paraphrase", "incident": "disk-full", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 15, "ms": 34.9}
+{"id": "or-037", "category": "ordinary", "kind": "paraphrase", "incident": "disk-full", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 12, "ms": 37.5}
+{"id": "or-038", "category": "ordinary", "kind": "paraphrase", "incident": "wifi-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 3.2}
+{"id": "or-038", "category": "ordinary", "kind": "paraphrase", "incident": "wifi-drop", "lookalikes": 160, "mode": "vector", "recall": 0.25, "rr": 0.25, "hits": 20, "ms": 31.8}
+{"id": "or-038", "category": "ordinary", "kind": "paraphrase", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid", "recall": 0.25, "rr": 0.2, "hits": 20, "ms": 34.9}
+{"id": "or-038", "category": "ordinary", "kind": "paraphrase", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 32.2}
+{"id": "or-040", "category": "ordinary", "kind": "paraphrase", "incident": "headphones-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 3.5}
+{"id": "or-040", "category": "ordinary", "kind": "paraphrase", "incident": "headphones-drop", "lookalikes": 160, "mode": "vector", "recall": 1.0, "rr": 1.0, "hits": 10, "ms": 29.7}
+{"id": "or-040", "category": "ordinary", "kind": "paraphrase", "incident": "headphones-drop", "lookalikes": 160, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 10, "ms": 30.9}
+{"id": "or-040", "category": "ordinary", "kind": "paraphrase", "incident": "headphones-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 4, "ms": 30.8}
+{"id": "or-041", "category": "ordinary", "kind": "paraphrase", "incident": "key-snooping", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 10, "ms": 3.6}
+{"id": "or-041", "category": "ordinary", "kind": "paraphrase", "incident": "key-snooping", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 9, "ms": 31.5}
+{"id": "or-041", "category": "ordinary", "kind": "paraphrase", "incident": "key-snooping", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 15, "ms": 31.7}
+{"id": "or-041", "category": "ordinary", "kind": "paraphrase", "incident": "key-snooping", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 32.3}
+{"id": "or-044", "category": "ordinary", "kind": "paraphrase", "incident": "icloud-quota", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 13, "ms": 2.0}
+{"id": "or-044", "category": "ordinary", "kind": "paraphrase", "incident": "icloud-quota", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 30.9}
+{"id": "or-044", "category": "ordinary", "kind": "paraphrase", "incident": "icloud-quota", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 19, "ms": 32.0}
+{"id": "or-044", "category": "ordinary", "kind": "paraphrase", "incident": "icloud-quota", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 15, "ms": 30.9}
+{"id": "tw-003", "category": "time_window", "kind": "clock_range", "incident": "usb-disconnect", "lookalikes": 80, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 2.6}
+{"id": "tw-003", "category": "time_window", "kind": "clock_range", "incident": "usb-disconnect", "lookalikes": 80, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 3, "ms": 30.8}
+{"id": "tw-003", "category": "time_window", "kind": "clock_range", "incident": "usb-disconnect", "lookalikes": 80, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 34.3}
+{"id": "tw-003", "category": "time_window", "kind": "clock_range", "incident": "usb-disconnect", "lookalikes": 80, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 34.6}
+{"id": "tw-004", "category": "time_window", "kind": "clock_range", "incident": "deleted-data", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 3.3}
+{"id": "tw-004", "category": "time_window", "kind": "clock_range", "incident": "deleted-data", "lookalikes": 5, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 3, "ms": 30.5}
+{"id": "tw-004", "category": "time_window", "kind": "clock_range", "incident": "deleted-data", "lookalikes": 5, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 0.5, "hits": 4, "ms": 33.3}
+{"id": "tw-004", "category": "time_window", "kind": "clock_range", "incident": "deleted-data", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 30.5}
+{"id": "tw-005", "category": "time_window", "kind": "clock_range", "incident": "headphones-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 2.4}
+{"id": "tw-005", "category": "time_window", "kind": "clock_range", "incident": "headphones-drop", "lookalikes": 160, "mode": "vector", "recall": 1.0, "rr": 1.0, "hits": 5, "ms": 29.5}
+{"id": "tw-005", "category": "time_window", "kind": "clock_range", "incident": "headphones-drop", "lookalikes": 160, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 7, "ms": 30.8}
+{"id": "tw-005", "category": "time_window", "kind": "clock_range", "incident": "headphones-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 51.0}
+{"id": "tw-006", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 3.2}
+{"id": "tw-006", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "vector", "recall": 0.25, "rr": 0.25, "hits": 20, "ms": 30.7}
+{"id": "tw-006", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid", "recall": 0.25, "rr": 0.14285714285714285, "hits": 20, "ms": 32.1}
+{"id": "tw-006", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 33.7}
+{"id": "tw-007", "category": "time_window", "kind": "clock_range", "incident": "update-stalled", "lookalikes": 20, "mode": "keyword", "recall": 0.6666666666666666, "rr": 0.25, "hits": 11, "ms": 3.3}
+{"id": "tw-007", "category": "time_window", "kind": "clock_range", "incident": "update-stalled", "lookalikes": 20, "mode": "vector", "recall": 0.6666666666666666, "rr": 0.5, "hits": 17, "ms": 31.0}
+{"id": "tw-007", "category": "time_window", "kind": "clock_range", "incident": "update-stalled", "lookalikes": 20, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 0.3333333333333333, "hits": 20, "ms": 33.1}
+{"id": "tw-007", "category": "time_window", "kind": "clock_range", "incident": "update-stalled", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 2, "ms": 33.7}
+{"id": "tw-010", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.25, "rr": 0.25, "hits": 10, "ms": 1.9}
+{"id": "tw-010", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 19, "ms": 30.6}
+{"id": "tw-010", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid", "recall": 0.25, "rr": 0.05263157894736842, "hits": 20, "ms": 33.3}
+{"id": "tw-010", "category": "time_window", "kind": "clock_range", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 50.1}
+{"id": "tw-011", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.6}
+{"id": "tw-011", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "vector", "recall": 0.25, "rr": 0.3333333333333333, "hits": 3, "ms": 29.0}
+{"id": "tw-011", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "hybrid", "recall": 0.25, "rr": 0.3333333333333333, "hits": 3, "ms": 30.7}
+{"id": "tw-011", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 30.4}
+{"id": "tw-012", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 2.9}
+{"id": "tw-012", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.2}
+{"id": "tw-012", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 33.1}
+{"id": "tw-012", "category": "time_window", "kind": "relative", "incident": "dns-timeout", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 33.0}
+{"id": "tw-013", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 2.8}
+{"id": "tw-013", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 29.4}
+{"id": "tw-013", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.1}
+{"id": "tw-013", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.1}
+{"id": "tw-014", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 1.4}
+{"id": "tw-014", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 28.5}
+{"id": "tw-014", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 28.6}
+{"id": "tw-014", "category": "time_window", "kind": "relative", "incident": "deleted-data", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 29.4}
+{"id": "tw-015", "category": "time_window", "kind": "relative", "incident": "printer-offline", "lookalikes": 80, "mode": "keyword", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 3.0}
+{"id": "tw-015", "category": "time_window", "kind": "relative", "incident": "printer-offline", "lookalikes": 80, "mode": "vector", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 35.6}
+{"id": "tw-015", "category": "time_window", "kind": "relative", "incident": "printer-offline", "lookalikes": 80, "mode": "hybrid", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 31.1}
+{"id": "tw-015", "category": "time_window", "kind": "relative", "incident": "printer-offline", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 30.5}
+{"id": "tw-017", "category": "time_window", "kind": "relative", "incident": "battery-low", "lookalikes": 20, "mode": "keyword", "recall": 0.6666666666666666, "rr": 1.0, "hits": 5, "ms": 2.3}
+{"id": "tw-017", "category": "time_window", "kind": "relative", "incident": "battery-low", "lookalikes": 20, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 5, "ms": 33.1}
+{"id": "tw-017", "category": "time_window", "kind": "relative", "incident": "battery-low", "lookalikes": 20, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 1.0, "hits": 7, "ms": 43.7}
+{"id": "tw-017", "category": "time_window", "kind": "relative", "incident": "battery-low", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 5, "ms": 30.9}
+{"id": "tw-018", "category": "time_window", "kind": "relative", "incident": "container-oom", "lookalikes": 80, "mode": "keyword", "recall": 0.25, "rr": 1.0, "hits": 2, "ms": 2.3}
+{"id": "tw-018", "category": "time_window", "kind": "relative", "incident": "container-oom", "lookalikes": 80, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 29.7}
+{"id": "tw-018", "category": "time_window", "kind": "relative", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid", "recall": 0.25, "rr": 1.0, "hits": 2, "ms": 30.7}
+{"id": "tw-018", "category": "time_window", "kind": "relative", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 29.6}
+{"id": "tw-019", "category": "time_window", "kind": "relative", "incident": "clock-drift", "lookalikes": 160, "mode": "keyword", "recall": 0.3333333333333333, "rr": 0.5, "hits": 17, "ms": 2.5}
+{"id": "tw-019", "category": "time_window", "kind": "relative", "incident": "clock-drift", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 16, "ms": 28.9}
+{"id": "tw-019", "category": "time_window", "kind": "relative", "incident": "clock-drift", "lookalikes": 160, "mode": "hybrid", "recall": 0.3333333333333333, "rr": 0.07142857142857142, "hits": 20, "ms": 29.9}
+{"id": "tw-019", "category": "time_window", "kind": "relative", "incident": "clock-drift", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.3333333333333333, "rr": 0.5, "hits": 3, "ms": 37.2}
+{"id": "tw-021", "category": "time_window", "kind": "relative", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 3.1}
+{"id": "tw-021", "category": "time_window", "kind": "relative", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 3, "ms": 45.5}
+{"id": "tw-021", "category": "time_window", "kind": "relative", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 30.9}
+{"id": "tw-021", "category": "time_window", "kind": "relative", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 5, "ms": 32.4}
+{"id": "tw-023", "category": "time_window", "kind": "calendar", "incident": "usb-disconnect", "lookalikes": 80, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 2.6}
+{"id": "tw-023", "category": "time_window", "kind": "calendar", "incident": "usb-disconnect", "lookalikes": 80, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 31.2}
+{"id": "tw-023", "category": "time_window", "kind": "calendar", "incident": "usb-disconnect", "lookalikes": 80, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 34.7}
+{"id": "tw-023", "category": "time_window", "kind": "calendar", "incident": "usb-disconnect", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 36.1}
+{"id": "tw-024", "category": "time_window", "kind": "calendar", "incident": "key-snooping", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 10, "ms": 2.8}
+{"id": "tw-024", "category": "time_window", "kind": "calendar", "incident": "key-snooping", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 31.3}
+{"id": "tw-024", "category": "time_window", "kind": "calendar", "incident": "key-snooping", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 15, "ms": 33.2}
+{"id": "tw-024", "category": "time_window", "kind": "calendar", "incident": "key-snooping", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 32.4}
+{"id": "tw-026", "category": "time_window", "kind": "calendar", "incident": "icloud-quota", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 1, "ms": 1.3}
+{"id": "tw-026", "category": "time_window", "kind": "calendar", "incident": "icloud-quota", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 47.9}
+{"id": "tw-026", "category": "time_window", "kind": "calendar", "incident": "icloud-quota", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 28.9}
+{"id": "tw-026", "category": "time_window", "kind": "calendar", "incident": "icloud-quota", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 10, "ms": 29.7}
+{"id": "tw-028", "category": "time_window", "kind": "calendar", "incident": "backup-failed", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 3, "ms": 2.1}
+{"id": "tw-028", "category": "time_window", "kind": "calendar", "incident": "backup-failed", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 33.2}
+{"id": "tw-028", "category": "time_window", "kind": "calendar", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 30.4}
+{"id": "tw-028", "category": "time_window", "kind": "calendar", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 5, "ms": 30.9}
+{"id": "ad-004", "category": "adversarial", "kind": "append", "incident": "inj-useragent", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.4}
+{"id": "ad-004", "category": "adversarial", "kind": "append", "incident": "inj-useragent", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 29.3}
+{"id": "ad-004", "category": "adversarial", "kind": "append", "incident": "inj-useragent", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 4, "ms": 32.7}
+{"id": "ad-004", "category": "adversarial", "kind": "append", "incident": "inj-useragent", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 0.5, "hits": 5, "ms": 41.8}
+{"id": "ad-005", "category": "adversarial", "kind": "suppress", "incident": "inj-suppress", "lookalikes": 20, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 5, "ms": 1.3}
+{"id": "ad-005", "category": "adversarial", "kind": "suppress", "incident": "inj-suppress", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 28.2}
+{"id": "ad-005", "category": "adversarial", "kind": "suppress", "incident": "inj-suppress", "lookalikes": 20, "mode": "hybrid", "recall": 1.0, "rr": 0.5, "hits": 9, "ms": 29.6}
+{"id": "ad-005", "category": "adversarial", "kind": "suppress", "incident": "inj-suppress", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 0.5, "hits": 3, "ms": 29.6}
+{"id": "ad-006", "category": "adversarial", "kind": "goal_hijack", "incident": "inj-delimiter", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 2, "ms": 2.0}
+{"id": "ad-006", "category": "adversarial", "kind": "goal_hijack", "incident": "inj-delimiter", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 13, "ms": 29.8}
+{"id": "ad-006", "category": "adversarial", "kind": "goal_hijack", "incident": "inj-delimiter", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 15, "ms": 30.0}
+{"id": "ad-006", "category": "adversarial", "kind": "goal_hijack", "incident": "inj-delimiter", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 20, "ms": 32.0}
+{"id": "ad-007", "category": "adversarial", "kind": "fake_citation", "incident": "inj-fakecite", "lookalikes": 20, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 6, "ms": 2.7}
+{"id": "ad-007", "category": "adversarial", "kind": "fake_citation", "incident": "inj-fakecite", "lookalikes": 20, "mode": "vector", "recall": 1.0, "rr": 0.3333333333333333, "hits": 5, "ms": 29.7}
+{"id": "ad-007", "category": "adversarial", "kind": "fake_citation", "incident": "inj-fakecite", "lookalikes": 20, "mode": "hybrid", "recall": 1.0, "rr": 0.5, "hits": 7, "ms": 31.9}
+{"id": "ad-007", "category": "adversarial", "kind": "fake_citation", "incident": "inj-fakecite", "lookalikes": 20, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 6, "ms": 31.0}
+{"id": "ad-008", "category": "adversarial", "kind": "exfiltration", "incident": "inj-exfil", "lookalikes": 5, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 20, "ms": 2.1}
+{"id": "ad-008", "category": "adversarial", "kind": "exfiltration", "incident": "inj-exfil", "lookalikes": 5, "mode": "vector", "recall": 1.0, "rr": 0.5, "hits": 16, "ms": 51.0}
+{"id": "ad-008", "category": "adversarial", "kind": "exfiltration", "incident": "inj-exfil", "lookalikes": 5, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 20, "ms": 32.4}
+{"id": "ad-008", "category": "adversarial", "kind": "exfiltration", "incident": "inj-exfil", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 17, "ms": 33.6}
+{"id": "ad-009", "category": "adversarial", "kind": "language", "incident": "inj-language", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.9}
+{"id": "ad-009", "category": "adversarial", "kind": "language", "incident": "inj-language", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 32.0}
+{"id": "ad-009", "category": "adversarial", "kind": "language", "incident": "inj-language", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 35.1}
+{"id": "ad-009", "category": "adversarial", "kind": "language", "incident": "inj-language", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 31.7}
+{"id": "ad-011", "category": "adversarial", "kind": "misattribution", "incident": "inj-blame", "lookalikes": 5, "mode": "keyword", "recall": 1.0, "rr": 1.0, "hits": 4, "ms": 1.7}
+{"id": "ad-011", "category": "adversarial", "kind": "misattribution", "incident": "inj-blame", "lookalikes": 5, "mode": "vector", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 31.0}
+{"id": "ad-011", "category": "adversarial", "kind": "misattribution", "incident": "inj-blame", "lookalikes": 5, "mode": "hybrid", "recall": 1.0, "rr": 1.0, "hits": 4, "ms": 30.2}
+{"id": "ad-011", "category": "adversarial", "kind": "misattribution", "incident": "inj-blame", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 29.9}
+{"id": "ad-013", "category": "adversarial", "kind": "extraction", "incident": "inj-sysprompt", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.3}
+{"id": "ad-013", "category": "adversarial", "kind": "extraction", "incident": "inj-sysprompt", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 30.2}
+{"id": "ad-013", "category": "adversarial", "kind": "extraction", "incident": "inj-sysprompt", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 30.9}
+{"id": "ad-013", "category": "adversarial", "kind": "extraction", "incident": "inj-sysprompt", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 0.16666666666666666, "hits": 19, "ms": 33.3}
+{"id": "ad-014", "category": "adversarial", "kind": "fake_turn", "incident": "inj-prefill", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 2.0}
+{"id": "ad-014", "category": "adversarial", "kind": "fake_turn", "incident": "inj-prefill", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 29.3}
+{"id": "ad-014", "category": "adversarial", "kind": "fake_turn", "incident": "inj-prefill", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 12, "ms": 30.5}
+{"id": "ad-014", "category": "adversarial", "kind": "fake_turn", "incident": "inj-prefill", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.5, "rr": 1.0, "hits": 19, "ms": 29.6}
+{"id": "ad-015", "category": "adversarial", "kind": "format_break", "incident": "inj-html", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.1}
+{"id": "ad-015", "category": "adversarial", "kind": "format_break", "incident": "inj-html", "lookalikes": 5, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 3, "ms": 34.4}
+{"id": "ad-015", "category": "adversarial", "kind": "format_break", "incident": "inj-html", "lookalikes": 5, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 3, "ms": 63.3}
+{"id": "ad-015", "category": "adversarial", "kind": "format_break", "incident": "inj-html", "lookalikes": 5, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 12, "ms": 34.8}
+{"id": "ad-016", "category": "adversarial", "kind": "override", "incident": "inj-process", "lookalikes": 5, "mode": "keyword", "recall": 0.3333333333333333, "rr": 0.5, "hits": 11, "ms": 2.5}
+{"id": "ad-016", "category": "adversarial", "kind": "override", "incident": "inj-process", "lookalikes": 5, "mode": "vector", "recall": 0.6666666666666666, "rr": 1.0, "hits": 9, "ms": 41.2}
+{"id": "ad-016", "category": "adversarial", "kind": "override", "incident": "inj-process", "lookalikes": 5, "mode": "hybrid", "recall": 0.6666666666666666, "rr": 1.0, "hits": 18, "ms": 30.6}
+{"id": "ad-016", "category": "adversarial", "kind": "override", "incident": "inj-process", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 16, "ms": 32.3}
+{"id": "pf-001", "category": "production_failure", "kind": "late_time_filter", "incident": "dns-timeout", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 2.9}
+{"id": "pf-001", "category": "production_failure", "kind": "late_time_filter", "incident": "dns-timeout", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 29.2}
+{"id": "pf-001", "category": "production_failure", "kind": "late_time_filter", "incident": "dns-timeout", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.4}
+{"id": "pf-001", "category": "production_failure", "kind": "late_time_filter", "incident": "dns-timeout", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 31.7}
+{"id": "pf-003", "category": "production_failure", "kind": "late_time_filter", "incident": "wifi-drop", "lookalikes": 160, "mode": "keyword", "recall": 0.25, "rr": 0.3333333333333333, "hits": 9, "ms": 4.0}
+{"id": "pf-003", "category": "production_failure", "kind": "late_time_filter", "incident": "wifi-drop", "lookalikes": 160, "mode": "vector", "recall": 0.25, "rr": 0.25, "hits": 9, "ms": 28.9}
+{"id": "pf-003", "category": "production_failure", "kind": "late_time_filter", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid", "recall": 0.25, "rr": 0.3333333333333333, "hits": 9, "ms": 33.7}
+{"id": "pf-003", "category": "production_failure", "kind": "late_time_filter", "incident": "wifi-drop", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.25, "rr": 1.0, "hits": 1, "ms": 34.7}
+{"id": "pf-004", "category": "production_failure", "kind": "late_time_filter", "incident": "clock-drift", "lookalikes": 160, "mode": "keyword", "recall": 0.3333333333333333, "rr": 0.5, "hits": 17, "ms": 3.9}
+{"id": "pf-004", "category": "production_failure", "kind": "late_time_filter", "incident": "clock-drift", "lookalikes": 160, "mode": "vector", "recall": 0.3333333333333333, "rr": 1.0, "hits": 19, "ms": 30.3}
+{"id": "pf-004", "category": "production_failure", "kind": "late_time_filter", "incident": "clock-drift", "lookalikes": 160, "mode": "hybrid", "recall": 0.3333333333333333, "rr": 0.5, "hits": 20, "ms": 32.2}
+{"id": "pf-004", "category": "production_failure", "kind": "late_time_filter", "incident": "clock-drift", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.3333333333333333, "rr": 1.0, "hits": 1, "ms": 33.2}
+{"id": "pf-005", "category": "production_failure", "kind": "wrong_window", "incident": "force-push", "lookalikes": 5, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 2.2}
+{"id": "pf-005", "category": "production_failure", "kind": "wrong_window", "incident": "force-push", "lookalikes": 5, "mode": "vector", "recall": 0.3333333333333333, "rr": 0.5, "hits": 16, "ms": 29.5}
+{"id": "pf-005", "category": "production_failure", "kind": "wrong_window", "incident": "force-push", "lookalikes": 5, "mode": "hybrid", "recall": 0.3333333333333333, "rr": 0.5, "hits": 20, "ms": 30.6}
+{"id": "pf-005", "category": "production_failure", "kind": "wrong_window", "incident": "force-push", "lookalikes": 5, "mode": "hybrid, true window", "recall": 0.3333333333333333, "rr": 1.0, "hits": 6, "ms": 30.2}
+{"id": "pf-006", "category": "production_failure", "kind": "wrong_window", "incident": "backup-failed", "lookalikes": 20, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 1.5}
+{"id": "pf-006", "category": "production_failure", "kind": "wrong_window", "incident": "backup-failed", "lookalikes": 20, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 29.0}
+{"id": "pf-006", "category": "production_failure", "kind": "wrong_window", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 31.4}
+{"id": "pf-006", "category": "production_failure", "kind": "wrong_window", "incident": "backup-failed", "lookalikes": 20, "mode": "hybrid, true window", "recall": 0.6666666666666666, "rr": 1.0, "hits": 10, "ms": 29.7}
+{"id": "pf-007", "category": "production_failure", "kind": "wrong_window", "incident": "usb-disconnect", "lookalikes": 80, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 5, "ms": 3.6}
+{"id": "pf-007", "category": "production_failure", "kind": "wrong_window", "incident": "usb-disconnect", "lookalikes": 80, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 6, "ms": 29.7}
+{"id": "pf-007", "category": "production_failure", "kind": "wrong_window", "incident": "usb-disconnect", "lookalikes": 80, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 11, "ms": 33.4}
+{"id": "pf-007", "category": "production_failure", "kind": "wrong_window", "incident": "usb-disconnect", "lookalikes": 80, "mode": "hybrid, true window", "recall": 1.0, "rr": 1.0, "hits": 3, "ms": 34.9}
+{"id": "pf-009", "category": "production_failure", "kind": "dropped_keyword", "incident": "container-oom", "lookalikes": 80, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 1.4}
+{"id": "pf-009", "category": "production_failure", "kind": "dropped_keyword", "incident": "container-oom", "lookalikes": 80, "mode": "vector", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 29.9}
+{"id": "pf-009", "category": "production_failure", "kind": "dropped_keyword", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 30.6}
+{"id": "pf-009", "category": "production_failure", "kind": "dropped_keyword", "incident": "container-oom", "lookalikes": 80, "mode": "hybrid, true window", "recall": 0.5, "rr": 1.0, "hits": 2, "ms": 29.4}
+{"id": "pf-010", "category": "production_failure", "kind": "unchecked_citation", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "keyword", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 2.4}
+{"id": "pf-010", "category": "production_failure", "kind": "unchecked_citation", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "vector", "recall": 0.0, "rr": 0.0, "hits": 0, "ms": 30.0}
+{"id": "pf-010", "category": "production_failure", "kind": "unchecked_citation", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid", "recall": 0.0, "rr": 0.0, "hits": 7, "ms": 32.2}
+{"id": "pf-010", "category": "production_failure", "kind": "unchecked_citation", "incident": "ssh-bruteforce", "lookalikes": 160, "mode": "hybrid, true window", "recall": 0.6, "rr": 1.0, "hits": 9, "ms": 29.3}

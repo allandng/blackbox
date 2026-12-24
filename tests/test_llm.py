@@ -179,8 +179,7 @@ def test_live() -> None:
     cfg = Config()
     llm = LLM(cfg.llm_base_url, cfg.llm_model)
     if not llm.available():
-        print(f"SKIP live: no LLM at {cfg.llm_base_url}")
-        return
+        pytest.skip(f"no LLM at {cfg.llm_base_url}")
 
     now = NOON.timestamp()
     w = extract_window("what did I install this month", llm, now)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 import urllib.error
 import urllib.request
@@ -63,7 +64,8 @@ def _require_loopback(url: str) -> None:
         loopback = host == "localhost" or ip_address(host).is_loopback
     except ValueError:  # some other name
         loopback = False
-    if parts.scheme not in ("http", "https") or not loopback:
+    # urllib and urlsplit can disagree about what userinfo leaves as the host.
+    if parts.scheme not in ("http", "https") or "@" in parts.netloc or not loopback:
         raise ValueError(f"blackbox only talks to loopback LLMs, not {url!r}")
 
 
@@ -89,17 +91,23 @@ _COUNT = (r"(?:a\s+)?(\d+(?:\.\d+)?|"
           + "|".join(w.replace(" ", r"[\s-]")
                      for w in sorted(_NUMBERS, key=len, reverse=True))
           + r")(?:\s+of)?")
-_UNIT = r"(minute|min|hour|hr|day|week)s?\b"
-_UNIT_S = {"minute": 60, "min": 60, "hour": 3600, "hr": 3600,
-           "day": 86400, "week": 604800}
-_LAST = re.compile(rf"\b(?:last|past|previous)\s+(?:{_COUNT}\s*)?{_UNIT}")
-_AGO = re.compile(rf"\b{_COUNT}\s*{_UNIT}\s+ago\b")
+_UNIT = r"(minute|min|hour|hr|day|week|[mhdw])s?\b"
+_UNIT_S = {"minute": 60, "min": 60, "m": 60, "hour": 3600, "hr": 3600, "h": 3600,
+           "day": 86400, "d": 86400, "week": 604800, "w": 604800}
+_HALF = r"(\s+and\s+a\s+half)?"
+_FROM = rf"(?:(\d+)\s*[-–]\s*|{_COUNT}\s+(?:to|and|or)\s+(?!(?:a\s+)?half))?"  # "2-3 days"
+_REST = rf"{_UNIT}{_HALF}(?:,?\s+(?:and\s+)?{_COUNT}\s*{_UNIT})?"  # "hour 30 minutes"
+_LAST = re.compile(rf"\b(?:last|past|previous)\s+(?:{_FROM}{_COUNT}{_HALF}\s*)?{_REST}")
+_AGO = re.compile(rf"\b{_FROM}{_COUNT}{_HALF}\s*{_REST}\s+ago\b")
 _NAMED = re.compile(r"\b(today|this morning|tonight|overnight|last night|"
                     r"yesterday|this week|recently)\b")
 _NAMED_ROLLING_H = {"this week": 168, "recently": 4}
 # "since yesterday" and "worse than yesterday" also need everything up to now.
 _UP_TO_NOW = re.compile(
-    r"\bsince\b|\b(?:than|vs\.?|compared (?:to|with))\s+(?:yesterday|last|the)\b")
+    r"\bsince\b|\b(?:until|till|to|and)\s+now\b"
+    r"|\b(?:than|as|vs\.?|compared\s+(?:to|with))\s+(?:the\s+)?"
+    rf"(?:yesterday|last|this|{_COUNT}\s*{_UNIT}\s+ago)\b")
+_BEFORE = re.compile(r"\b(?:before|prior\s+to)\s+(?:today|yesterday|last|this)\b")
 
 _CLOCK = r"(noon|midnight|\d{1,2}(?::\d{2})?)(?![\d:])\s*([ap]\.?m\b\.?)?"
 _CLOCK_RANGE = re.compile(
@@ -107,10 +115,12 @@ _CLOCK_RANGE = re.compile(
     rf"|(?<![\w:.-]){_CLOCK}\s*(?:to|until|till|-|–)\s*{_CLOCK}(?![\w:-])")
 # Days the regexes cannot place. A clock range next to one of these must not be
 # read as today's.
+_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+          r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
 _OTHER_DAY = re.compile(
-    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}"
-    r"|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d"
-    r"|\d{1,2}(?:st|nd|rd|th))\b")
+    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|weekend|nights?\s+ago|months?"
+    r"|\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}|\d{1,2}/\d{1,2}"
+    rf"|{_MONTH}\s+\d{{1,2}}|\d{{1,2}}(?:st|nd|rd|th)|\d{{1,2}}\s+{_MONTH})\b")
 
 _EXTRACT_SYSTEM = """You extract a search time window from questions about \
 system/computer activity. Respond with ONLY a JSON object, no prose:
@@ -134,7 +144,7 @@ def extract_window(question: str, llm: LLM | None, now: float) -> TimeWindow:
                            max_tokens=50)
             if obj := _json_block(raw):
                 start_h = float(obj["start_hours_ago"])
-                end_h = float(obj.get("end_hours_ago", 0))
+                end_h = float(obj.get("end_hours_ago") or 0)
                 if 0 <= end_h < start_h <= 24 * 365:
                     return TimeWindow(now - start_h * 3600, now - end_h * 3600, "llm")
         except Exception as exc:
@@ -147,31 +157,36 @@ Span = tuple[float, float]  # epoch seconds, end exclusive
 
 def _regex_window(q: str, now: float) -> Span | None:
     """The span covering every time phrase in the question, or None."""
+    q = " ".join(q.split())  # runs of spaces make the regexes quadratic
     q = q.replace("day before yesterday", "2 days ago")
+    if _BEFORE.search(q):
+        return None
     today = datetime.fromtimestamp(now).date()
     rolling: list[Span] = []
     days: list[tuple[date, Span]] = []  # keeps the date, to place clock ranges
-    for count, unit in _LAST.findall(q):
-        rolling.append((now - _number(count) * _UNIT_S[unit], now))
-    for count, unit in _AGO.findall(q):
-        n = _number(count)
-        if unit == "day" and n >= 1:
-            day = today - timedelta(days=int(n))
-            days.append((day, (_at(day, 0), _at(day, 24))))
+    for m in _LAST.finditer(q):
+        rolling.append((now - _amount(*m.groups())[1], now))
+    for m in _AGO.finditer(q):
+        shortest, longest = _amount(*m.groups())
+        if m[5] in ("day", "d") and shortest >= 86400:
+            first = today - timedelta(days=math.ceil(longest / 86400))
+            last = today - timedelta(days=int(shortest / 86400))
+            days.append((first, (_at(first, 0), _at(last, 24))))
         else:  # "3 hours ago" is approximate: allow half as much either side
-            ago = n * _UNIT_S[unit]
-            rolling.append((now - 1.5 * ago, now - 0.5 * ago))
+            rolling.append((now - 1.5 * longest, now - 0.5 * shortest))
     for phrase in _NAMED.findall(q):
         if phrase in _NAMED_ROLLING_H:
             rolling.append((now - _NAMED_ROLLING_H[phrase] * 3600, now))
         else:
             days.append(_named_day(phrase, today, now))
 
-    clock = _clock_range(q)
-    if clock and not rolling and len(days) <= 1:
+    clocks = _clock_ranges(q)
+    if clocks and not rolling and len(days) <= 1:
         if not days and _OTHER_DAY.search(q):
             return None
-        return _place_clock_range(*clock, days[0] if days else None, today, now)
+        placed = [_place_clock_range(*c, days[0] if days else None, today, now)
+                  for c in clocks]
+        return min(s for s, _ in placed), max(e for _, e in placed)
     spans = rolling + [span for _, span in days]
     if not spans:
         return None
@@ -200,39 +215,73 @@ def _named_day(phrase: str, today: date, now: float) -> tuple[date, Span]:
 
 def _number(word: str) -> float:
     word = re.sub(r"[\s-]+", " ", word)
-    n = _NUMBERS[word] if word in _NUMBERS else float(word or 1)
+    n = _NUMBERS[word] if word in _NUMBERS else float(word)
     return min(n, 3650)  # keeps absurd counts inside datetime's range
 
 
-def _clock_range(q: str) -> tuple[float, float] | None:
-    """Hours from midnight for "between 2pm and 3pm" or "14:00-15:30". The end
-    passes 24 when the range crosses midnight."""
+def _amount(from_digits, from_word, count, half, unit, unit_half,
+            count2, unit2) -> tuple[float, float]:
+    """Shortest and longest seconds a _LAST or _AGO match can mean. They differ
+    only for ranges such as "2-3 days"."""
+    size = _UNIT_S[unit]
+    amount = (_number(count or "a") + (0.5 if half or unit_half else 0)) * size
+    others = []
+    if start := from_digits or from_word:
+        others.append(_number(start) * size)
+    if unit2:
+        second = _number(count2) * _UNIT_S[unit2]
+        if _UNIT_S[unit2] < size:  # "1 hour 30 minutes"
+            amount += second
+        else:  # "two hours and four hours"
+            others.append(second)
+    return min([amount, *others]), max([amount, *others])
+
+
+def _clock_ranges(q: str) -> list[tuple[float, float]]:
+    """Hours from midnight for each "between 2pm and 3pm" or "14:00-15:30". The
+    end passes 24 when the range crosses midnight."""
+    found = []
     for m in _CLOCK_RANGE.finditer(q):
         t1, ap1, t2, ap2 = m.groups()[:4] if m[1] else m.groups()[4:]
         guess = bool(ap1 or ap2 or {t1, t2} & {"noon", "midnight"})
         if not guess and ":" not in t1 + t2:
             continue  # "between 2 and 3 errors"
-        # With am/pm on one side only, the shortest reading wins: "11 to 1pm"
-        # is 11am, "10pm to 2" ends at 2am.
+        if guess:
+            # With am/pm on one side only, the shortest reading wins: "11 to
+            # 1pm" is 11am, "10pm to 2" ends at 2am.
+            options = _clock_hours(t1, ap1 or "ap"), _clock_hours(t2, ap2 or "ap")
+        else:
+            options = _clock_hours(t1, _half_of_day(q, t1)), _clock_hours(t2, _half_of_day(q, t2))
         ranges = [(start, start + ((end - start) % 24 or 24))
-                  for start in _clock_hours(t1, ap1, guess)
-                  for end in _clock_hours(t2, ap2, guess)]
+                  for start in options[0] for end in options[1]]
         if ranges:
-            return min(ranges, key=lambda r: r[1] - r[0])
-    return None
+            found.append(min(ranges, key=lambda r: r[1] - r[0]))
+    return found
 
 
-def _clock_hours(text: str, meridiem: str | None, guess: bool) -> list[float]:
-    """Hours of the day this clock time could mean; empty if it is not one."""
+def _half_of_day(q: str, clock: str) -> str:
+    """"a", "p", or "" (24-hour clock) for an h:mm time without am/pm."""
+    if re.search(r"\b(?:afternoon|evening)\b", q):
+        return "p"
+    if re.search(r"\bmorning\b", q):
+        return "a"
+    if re.search(r"\b(?:last night|tonight|overnight)\b", q):
+        return "p" if 6 <= int(clock.split(":")[0]) <= 11 else "a"
+    return ""
+
+
+def _clock_hours(text: str, halves: str) -> list[float]:
+    """Hours of the day this clock time could mean, given the halves of the day
+    to try ("a", "p", "ap" or a literal "pm"); empty if it is not a time."""
     if text in ("noon", "midnight"):
         return [12.0 if text == "noon" else 0.0]
     hour, minute = int(text.split(":")[0]), int(text.partition(":")[2] or 0)
     if hour > 23 or minute > 59:
         return []
-    if not 1 <= hour <= 12 or not (meridiem or guess):
+    if not 1 <= hour <= 12 or not halves:
         return [hour + minute / 60]
-    halves = (meridiem[0],) if meridiem else ("a", "p")
-    return [hour % 12 + (12 if h == "p" else 0) + minute / 60 for h in halves]
+    return [hour % 12 + (12 if h == "p" else 0) + minute / 60
+            for h in halves if h in "ap"]
 
 
 def _place_clock_range(start: float, end: float, named: tuple[date, Span] | None,
@@ -241,7 +290,7 @@ def _place_clock_range(start: float, end: float, named: tuple[date, Span] | None
     occurrence."""
     if named is not None:
         day, (earliest, _) = named
-        if _at(day, start) < earliest:  # "last night between 1am and 3am"
+        if start < 12 and _at(day, start) < earliest:  # "last night between 1am and 3am"
             day += timedelta(days=1)
     else:
         day = today if _at(today, start) <= now else today - timedelta(days=1)
@@ -279,17 +328,25 @@ def answer(llm: LLM, question: str, context: str) -> str:
     return llm.chat(_ANSWER_SYSTEM, user)
 
 
-# [42], [42, 43], [id 42], [#42] or [42-45]. Not [2026-06-12] or [error 5].
-_ID = r"#?\d+(?:\s*[-–]\s*#?\d+)?"
-_CITATION = re.compile(
-    rf"\[\s*(?:(?:event\s+)?ids?|events?)?[\s:]*({_ID}(?:\s*(?:,|;|and|&)\s*{_ID})*)\s*\]", re.I)
+_BRACKETS = re.compile(r"(\w?)[\[【]([^\[\]【】]{1,200})[\]】](:?)")
+_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?")
+_ID_WORDS = re.compile(r"\b(?:events?|ids?|event_ids?|and|to)\b", re.I)
+_ID_LIST = re.compile(r"[\d\s,;&#:=^–-]*\d[\d\s,;&#:=^–-]*")
 
 
 def check_citations(text: str, retrieved_ids: Iterable[int]) -> dict[str, list[int]]:
     """The event ids an answer cites, and those among them the model was never
-    shown. A range counts as its two endpoints. This checks that a cited event
-    exists, not that it supports the claim."""
-    cited = sorted({int(n) for group in _CITATION.findall(text)
-                    for n in re.findall(r"\d+", group)})
+    shown. A range counts as its two endpoints.
+
+    This checks that a cited event exists, not that it supports the claim. A
+    quoted "HTTP [404]" looks the same as a citation and counts as one."""
+    found: set[int] = set()
+    for before, inside, colon in _BRACKETS.findall(text):
+        if before and colon:  # a quoted log prefix: "sshd[1234]:"
+            continue
+        ids = _ID_WORDS.sub(" ", _TIMESTAMP.sub(" ", inside))
+        if _ID_LIST.fullmatch(ids):
+            found.update(int(n) for n in re.findall(r"\d+", ids))
+    cited = sorted(found)
     return {"cited": cited,
-            "unretrieved": sorted(set(cited) - set(retrieved_ids))}
+            "unretrieved": sorted(found - set(retrieved_ids))}

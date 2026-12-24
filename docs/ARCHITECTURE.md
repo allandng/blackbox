@@ -1,6 +1,7 @@
 # blackbox — Architectural Blueprint
 
-> This is the plan from before the code was written, kept for its reasoning. The code differs in
+> This is the plan from before the code was written, kept for its reasoning. Only the
+> [code layout](#code-layout) at the end describes the code as it is. The code differs in
 > places: the default model is Llama 3.2 3B through Ollama, each log line is stored as its own event
 > (no "episodes"), and every event is embedded, not every template. What it does and how well is in the
 > [README](../README.md) and [EVALS.md](EVALS.md).

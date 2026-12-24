@@ -58,6 +58,31 @@ NOON = datetime(2026, 6, 10, 12, 0)  # a Wednesday, local time
     ("errors last night between 11pm and 1am", "06-09 23:00", "06-10 01:00"),
     ("errors last night between 1am and 3am", "06-10 01:00", "06-10 03:00"),
     ("errors between 2pm and 3pm in the last 3 days", "06-07 12:00", "06-10 12:00"),
+    ("errors yesterday between 9am and 10am and between 1pm and 2pm",
+     "06-09 09:00", "06-09 14:00"),
+    # h:mm without am/pm takes its half of the day from the question
+    ("errors last night between 10:00 and 11:00", "06-09 22:00", "06-09 23:00"),
+    ("errors last night between 1:00 and 3:00", "06-10 01:00", "06-10 03:00"),
+    ("errors yesterday evening between 8:00 and 9:00", "06-09 20:00", "06-09 21:00"),
+    ("errors yesterday morning between 8:00 and 9:00", "06-09 08:00", "06-09 09:00"),
+    ("errors yesterday between 8:00 and 9:00", "06-09 08:00", "06-09 09:00"),
+    ("errors last night from 5pm to 8pm", "06-09 17:00", "06-09 20:00"),
+    # open-ended
+    ("errors between yesterday and now", "06-09 00:00", "06-10 12:00"),
+    ("errors from two days ago until now", "06-08 00:00", "06-10 12:00"),
+    ("is it slower than two days ago", "06-08 00:00", "06-10 12:00"),
+    ("is this the same crash as yesterday", "06-09 00:00", "06-10 12:00"),
+    # compound and ranged amounts
+    ("what broke two and a half hours ago", "06-10 08:15", "06-10 10:45"),
+    ("what broke 1 hour 30 minutes ago", "06-10 09:45", "06-10 11:15"),
+    ("what broke an hour and a half ago", "06-10 09:45", "06-10 11:15"),
+    ("what broke in the last hour and a half", "06-10 10:30", "06-10 12:00"),
+    ("what broke between two and four days ago", "06-06 00:00", "06-09 00:00"),
+    ("what broke 2-3 days ago", "06-07 00:00", "06-09 00:00"),
+    ("what broke in the last 2-3 days", "06-07 12:00", "06-10 12:00"),
+    ("what broke in the last 48h", "06-08 12:00", "06-10 12:00"),
+    ("what broke this week", "06-03 12:00", "06-10 12:00"),
+    ("what broke recently", "06-10 08:00", "06-10 12:00"),
 ])
 def test_window_from_common_phrasings(question, start, end) -> None:
     w = extract_window(question, None, NOON.timestamp())
@@ -73,6 +98,14 @@ def test_window_from_common_phrasings(question, start, end) -> None:
     # A day the regexes can't place must not turn into today's clock range.
     "errors on Monday between 2pm and 3pm",
     "errors on 2026-06-01 from 10:00 to 11:00",
+    "errors on june 12 between 2pm and 3pm",
+    "errors on 12 june between 2pm and 3pm",
+    "errors on 12.06.2026 between 2pm and 3pm",
+    "errors over the weekend between 2pm and 3pm",
+    "errors two nights ago between 9pm and 11pm",
+    "errors last month between 2pm and 3pm",
+    "what broke before yesterday",
+    "what broke before today",
 ])
 def test_unparsed_questions_fall_back_to_24h(question) -> None:
     now = NOON.timestamp()
@@ -89,6 +122,13 @@ def test_absurd_counts_do_not_crash() -> None:
     for q in ("99999999999999 days ago", "last 99999999999999 weeks"):
         w = extract_window(q, None, NOON.timestamp())
         assert w.start < w.end
+
+
+def test_long_input_is_not_quadratic() -> None:
+    started = time.perf_counter()
+    extract_window("1" + " " * 50_000 + "x", None, NOON.timestamp())
+    check_citations("[" + " " * 50_000 + "[" * 50_000 + "[" + "9" * 5000 + "]", [])
+    assert time.perf_counter() - started < 1
 
 
 def test_windows_across_a_dst_change(monkeypatch) -> None:
@@ -116,6 +156,7 @@ class ScriptedLLM:
 
 @pytest.mark.parametrize("reply, start_h, end_h, how", [
     ('{"start_hours_ago": 72, "end_hours_ago": 48}', 72, 48, "llm"),
+    ('{"start_hours_ago": 72, "end_hours_ago": null}', 72, 0, "llm"),
     ('Sure! {"start_hours_ago": 72} hope that helps', 72, 0, "llm"),
     ('{"start_hours_ago": 2, "end_hours_ago": 5}', 24, 0, "default"),  # backwards
     ('{"start_hours_ago": 99999, "end_hours_ago": 0}', 24, 0, "default"),
@@ -131,6 +172,7 @@ def test_window_from_llm_reply(reply, start_h, end_h, how) -> None:
     "http://localhost.example.com/v1",
     "http://127.0.0.1.example.com/v1",
     "http://localhost@example.com/v1",
+    "http://example.com\\@127.0.0.1/v1",
     "http://example.com/v1?via=localhost",
     "http://example.com/127.0.0.1",
     "http://10.0.0.5:11434/v1",
@@ -168,6 +210,12 @@ def test_loopback_check_survives_python_O() -> None:
     ("Disk failed [7][8].", [7, 8], [8]),
     ("Disk failed [id 7] and [events: 9 and 12].", [7, 9, 12], [12]),
     ("Disk failed [7-9].", [7, 9], []),
+    ("Disk failed [1, 2, and 999].", [1, 2, 999], [1, 2, 999]),
+    ("Disk failed [event 7, event 999].", [7, 999], [999]),
+    ("Disk failed [event_id: 7], [id=9], [^9], [7 to 9], 【7】.", [7, 9], []),
+    ("Disk failed [7, 2026-06-12 02:14:03].", [7], []),
+    ("The line was sshd[1234]: failed password [7]", [7], []),
+    ("Disk failed[7]. In [9]: a retry.", [7, 9], []),
     ("Disk failed.", [], []),
     ("At [2026-06-12 02:14:03] and [2026-06-12], [error 5] from [kernel].", [], []),
 ])

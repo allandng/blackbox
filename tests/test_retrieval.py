@@ -79,3 +79,20 @@ def test_window_includes_start_and_excludes_end(store, leg):
     _insert(store, [("disk at start", NOW - HOUR, 0.9), ("disk at end", NOW, 0.9)])
     hits = _search(store, leg, since=NOW - HOUR, until=NOW)
     assert [h["text"] for h in hits] == ["disk at start"]
+
+
+@pytest.mark.parametrize("leg", LEGS)
+def test_best_match_comes_first_and_k_is_respected(store, leg):
+    # Inserted worst first and stamped newest-worst, so neither row order nor
+    # recency gives the right answer.
+    rows = [("disk" + " filler" * n, NOW - 60 * (9 - n), 1 - n / 10) for n in range(8, -1, -1)]
+    _insert(store, rows)
+    hits = _search(store, leg, since=NOW - HOUR, until=NOW, k=3)
+    assert [h["text"].count("filler") for h in hits] == [0, 1, 2]
+
+
+def test_event_found_by_both_legs_beats_the_top_of_one_leg(store):
+    _insert(store, [("alpha", NOW - 3, 0.99), ("disk beta", NOW - 2, 0.90),
+                    ("disk", NOW - 1, 0.10)])
+    hits = _search(store, "hybrid", since=NOW - HOUR, until=NOW)
+    assert hits[-1]["text"] == "alpha"

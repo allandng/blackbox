@@ -98,9 +98,21 @@ def test_dotted_and_slashed_tokens_match_as_phrases(ask, monkeypatch):
 
 
 def test_response_flags_citations_that_were_not_retrieved(ask):
-    events = [("disk error", NOON - timedelta(hours=1))]
-    body = ask("disk error", events, llm=ScriptedLLM("Disk failed [1], then [999]."))
-    assert body["citations"] == {"cited": [1, 999], "unretrieved": [999]}
+    events = [("disk error", NOON - timedelta(hours=h)) for h in (1, 2)]
+    body = ask("disk error", events, llm=ScriptedLLM("Disk failed [1], [2], then [999]."))
+    assert body["citations"] == {"cited": [1, 2, 999], "unretrieved": [999]}
+
+
+def test_explicit_hours_override_the_question(ask):
+    assert _texts(ask("disk errors yesterday", DAYS + TODAY, hours=4)) == {
+        "disk error this morning"}
+
+
+def test_llm_chooses_the_window_when_the_regexes_cannot(ask):
+    llm = ScriptedLLM('{"start_hours_ago": 60, "end_hours_ago": 36}')
+    body = ask("disk errors on Monday", DAYS + TODAY, llm=llm)
+    assert body["window"]["how"] == "llm"
+    assert _texts(body) == {"disk error 2 days back"}
 
 
 def test_response_has_no_citation_report_without_an_answer(ask):

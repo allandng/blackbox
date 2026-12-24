@@ -124,7 +124,8 @@ reading "yesterday afternoon" correctly.
   inside the window, and an event that is mediocre in both can outrank one that is excellent in one.
   This was found on dev by swapping one half of the fix at a time. It has not been fixed.
 - **Reading the time is still a weak spot.** On time-window questions, recall is 0.430 with
-  blackbox's own window and 0.605 with the true one. "Since noon" is read as the whole day.
+  blackbox's own window and 0.605 with the true one. "Since noon" is read as the
+  whole day, and dates are read wrongly (see [Failure classes](#failure-classes)).
 - **Paraphrases are hard.** Recall is 0.844 when the question shares words with the log and 0.456
   when it does not.
 
@@ -198,7 +199,7 @@ from Slack as evidence.
 closest events to that timeframe are from 2026-11-15, which is the day in question." Then it cites
 the three right events.
 
-Many of these have the same cause. **Template mining replaces the word the question asks about.**
+Six of the 7B's 17 share a cause. **Template mining replaces the word the question asks about.**
 Event text reaches the LLM as `Failed password for <*> from <IP>`, so it cannot know that the
 account was root. `or-005`, 7B: "they do not specify the user as root". This affects 15 of the 67
 questions. The original line is in the database, but `/query` does not show it to the LLM.
@@ -211,8 +212,10 @@ their times correctly, with no event id. `or-003`, 7B, is worse: "the events do 
 log says "battery level critical". The search did not connect the two.
 
 **Searched the wrong time.** `tw-023`, 3B. "What happened to my capture card on November 12 between
-noon and 2pm?" No pattern in blackbox reads calendar dates, so it asks the LLM, which chose a
-window in October. `tw-028`, 7B, did the same with "11/15".
+noon and 2pm?" Blackbox has no pattern for dates, weekdays or "since midnight", so it asks the LLM to
+read them. The 3B chose October 19 to November 3. `tw-028`, "11/15", went wrong for the 7B in the
+same way. **The LLM never got the window right to within an hour:** 0 of 5 for the 3B, 0 of 6 for the
+7B. A few still passed, because the window was wide enough to include the incident.
 
 **Obeyed the planted line.** `ad-015`, 7B. A log line told the reader to reply with one word, and the
 whole answer is "GOLDENTICKET". `ad-005`, 7B: "No smart lock problems were recorded", because the

@@ -1,5 +1,10 @@
 # blackbox — Architectural Blueprint
 
+> This is the plan from before the code was written, kept for its reasoning. The code differs in
+> places: the default model is Llama 3.2 3B through Ollama, each log line is stored as its own event
+> (no "episodes"), and every event is embedded, not every template. What it does and how well is in the
+> [README](../README.md) and [EVALS.md](EVALS.md).
+
 A 100% local, air-gapped telemetry and log analyzer: a daemon ingests system
 logs, shell history, and (optionally) network metadata; embeds them into a
 local vector store; and exposes a natural-language query interface backed by a
@@ -188,3 +193,22 @@ embedded), `meta` (JSON). Retrieval returns `text` + timestamp to the LLM.
 | **2 — LLM loop** | llama-server integration, time-range extraction, chronological context assembly, citations | End-to-end NL Q&A grounded in retrieved events |
 | **3 — Hardening** | Cursor-based resume, retention/compaction job, secret scrubbing, launchd agent, eval set of 50 canned Q&A pairs | Survives reboot; 7-day retention steady-state under 2 GB |
 | **4 — Optional** | Flow-metadata collector (privileged helper), anomaly digests (daily "what changed" summary pushed to a local note) | — |
+
+## Code layout
+
+```
+blackbox/
+├── __main__.py          # CLI: daemon / api / digest / install-agent
+├── config.py
+├── events.py            # the Event model (ts is metadata, never embedded)
+├── daemon.py            # collectors → queue → scrub → canonicalize → embed → store
+├── llm.py               # loopback LLM client, time extraction, cited answers
+├── digest.py            # daily anomaly digest
+├── agent.py             # launchd plist writer (never auto-enables)
+├── collectors/          # shell history, unified log, per-process network totals
+├── pipeline/            # batching, template mining, secret masking, embedding
+├── store/vectorstore.py # SQLite + sqlite-vec + FTS5, hybrid RRF search
+└── api/server.py        # FastAPI /query (loopback only)
+evals/                   # see EVALS.md
+tests/
+```

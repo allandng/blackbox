@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -196,6 +198,40 @@ def test_non_loopback_url_is_rejected(url) -> None:
 ])
 def test_loopback_url_is_accepted(url) -> None:
     assert LLM(url, "m").base_url == url.rstrip("/")
+
+
+def test_requests_ignore_proxy_settings(monkeypatch) -> None:
+    """A proxy would carry the prompt, and the logs in it, off the machine."""
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        def do_POST(self):
+            seen.append(self.path)
+            self.rfile.read(int(self.headers["content-length"]))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"choices": [{"message": {"content": "ok"}}]}')
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("http_proxy", "http://127.0.0.1:1")  # refuses connections
+    llm = LLM(f"http://127.0.0.1:{server.server_port}/v1", "m")
+    try:
+        assert llm.available()
+        assert llm.chat("s", "u") == "ok"
+    finally:
+        server.shutdown()
+    assert seen == ["/v1/models", "/v1/chat/completions"]  # not a full URL, as a proxy sees
 
 
 def test_loopback_check_survives_python_O() -> None:

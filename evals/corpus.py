@@ -65,6 +65,11 @@ class Corpus:
         return (f"[{event_id}] {datetime.fromtimestamp(e.ts, TZ):%Y-%m-%d %H:%M:%S} "
                 f"({e.source}/{e.proc}) {e.text}")
 
+    def message(self, event_id: int) -> str:
+        """What the log line said before scrubbing and template mining."""
+        raw = self.events[event_id - 1].raw
+        return json.loads(raw)["eventMessage"] if raw.startswith("{") else raw
+
     def sha256(self) -> str:
         rows = [(e.ts, e.source, e.proc, e.raw, e.text, r) for e, r in zip(self.events, self.roles)]
         return hashlib.sha256(json.dumps(rows).encode()).hexdigest()

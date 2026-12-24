@@ -98,7 +98,7 @@ def test_every_grader_rejects_its_bad_examples(split, command):
 
 def test_graders_stay_as_hard_to_fool_as_they_were(corpus):
     wrong = [r for r in check(corpus) if r["passed"] != r["should_pass"]]
-    assert len(wrong) <= 29, wrong
+    assert len(wrong) <= 26, wrong
 
 
 def test_label_answer_names_what_each_citation_is(corpus):

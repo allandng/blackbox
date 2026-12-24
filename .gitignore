@@ -13,3 +13,6 @@ models/
 *.db-wal
 *.db-shm
 drain3_state.json
+
+# eval databases, rebuilt from the generator
+evals/.cache/

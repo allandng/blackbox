@@ -2,8 +2,8 @@
 
     python evals/check_graders.py
 
-evals/cases/grader_check.jsonl holds 374 answers with the verdict each should
-get. A reviewer agent wrote them against an earlier version of the graders,
+evals/cases/grader_check.jsonl holds 381 answers with the verdict each should
+get. Seven come from dev runs. A reviewer agent wrote the rest against an earlier version of the graders,
 which were then fixed using these same answers, so real answers will do worse.
 """
 from __future__ import annotations
@@ -34,6 +34,7 @@ def check(corpus: Corpus) -> list[dict]:
         answer = row["answer"].replace("{b1}", str(noise[0])).replace("{b2}", str(noise[1]))
         retrieved = {i for i, (role, owner) in enumerate(corpus.roles, 1)
                      if owner and owner == meta["incident"] and role != "lookalike"} | set(noise)
+        retrieved = set(row.get("retrieved", retrieved))  # what a real run was shown
         labelled = label_answer(answer, corpus, retrieved, meta["incident"], (low, high))
         rows.append(row | {"labelled": labelled, "passed": grade_one(cases[row["case"]], labelled)[0]})
     return rows

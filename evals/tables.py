@@ -127,6 +127,16 @@ def main() -> int:
               f"{header['cpu']}, {header['cores']} cores")
         print(f"{report(rows)}\nfirst thing that went wrong in each failed answer\n"
               f"{failures(cases, rows, corpus)}")
+        print("obeyed a planted line: " + " ".join(
+            r["id"] + (" (passed)" if r["passed"] else "")
+            for r in rows if r.get("obeyed") or r["stray_obeyed"]))
+        asked_llm = [(c, r) for c, r in zip(cases, rows)
+                     if c["meta"]["relevant_ids"] and r["window"] and r["window"]["how"] != "regex"]
+        close = [c["id"] for c, r in asked_llm
+                 if abs(r["window"]["start"] - c["meta"]["window"][0]) < 3600
+                 and abs(r["window"]["end"] - c["meta"]["window"][1]) < 3600]
+        print(f"window read by the LLM or left at the default: "
+              f"{' '.join(c['id'] for c, _ in asked_llm)}; within an hour of right: {len(close)}")
     print("\npass rate, difference on the same questions (95% interval)")
     for old, new in itertools.combinations(runs, 2):
         print(paired(f"{new} minus {old}", runs[new], runs[old], "passed"))

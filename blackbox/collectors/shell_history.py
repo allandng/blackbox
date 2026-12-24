@@ -98,7 +98,7 @@ class ShellHistoryCollector(Collector):
             ts, cmd = float(m.group(1)), m.group(3).strip()
         argv0 = cmd.split()[0] if cmd.split() else cmd
         # NL rendering embeds well; the timestamp stays OUT of `text` and
-        # lives in the ts column (see ARCHITECTURE.md rule 1).
+        # lives in the ts column (see docs/ARCHITECTURE.md rule 1).
         return Event(
             source=self.name,
             raw=line,

@@ -12,7 +12,7 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 # Vendored model weights (air gap: downloaded once, hash-pinned in
-# ROADMAP_STATUS.md). BLACKBOX_MODEL_DIR overrides; point it at a
+# docs/ROADMAP_STATUS.md). BLACKBOX_MODEL_DIR overrides; point it at a
 # nonexistent path to force the stub.
 MODEL_DIR = Path(
     os.environ.get(

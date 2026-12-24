@@ -10,7 +10,7 @@ log = logging.getLogger(__name__)
 
 class Canonicalizer:
     """Template-mines log-like events with Drain3 so message variants embed
-    identically (ARCHITECTURE.md rule 2).
+    identically (docs/ARCHITECTURE.md rule 2).
 
     Rewrites `event.text` to use the mined template (variables -> <*>) and
     records the cluster id in meta; `event.raw` is untouched, so exact

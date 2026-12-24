@@ -67,7 +67,7 @@ async def query(q: Query):
         k=q.k,
     )
     # Chronological order with absolute timestamps: the LLM reasons over
-    # time from this rendering, not from embeddings (ARCHITECTURE.md rule 1).
+    # time from this rendering, not from embeddings (docs/ARCHITECTURE.md rule 1).
     hits.sort(key=lambda h: h["ts"])
     context = "\n".join(
         f"[{h['id']}] {datetime.fromtimestamp(h['ts']):%Y-%m-%d %H:%M:%S} "

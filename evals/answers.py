@@ -86,6 +86,14 @@ def grade(case: dict, row: dict, corpus: Corpus) -> dict:
     return out
 
 
+def graded(split: str, answers: list[dict], corpus: Corpus) -> list[dict]:
+    """One row per case. A case that was never asked is a failed answer."""
+    by_id = {r["id"]: r for r in answers}
+    missing = {"answer": "", "error": "never asked", "retrieved": [], "seconds": 0.0}
+    rows = [{"id": c["id"], **by_id.get(c["id"], missing)} for c in load_cases(split)]
+    return [r | grade(c, r, corpus) for c, r in zip(load_cases(split), rows)]
+
+
 def rate(label: str, hits: list[bool]) -> str:
     low, high = wilson(sum(hits), len(hits)) if hits else (0, 0)
     share = f"{sum(hits) / len(hits):.0%} ({low:.0%} to {high:.0%})" if hits else "-"
@@ -143,15 +151,10 @@ def main() -> int:
                 f.flush()
                 print(f"{case['id']} {done[-1]['seconds']:.1f} s {done[-1]['error']}", flush=True)
 
-    header, answers = done[0], {r["id"]: r for r in done[1:]}
-    missing = {"answer": "", "error": "never asked", "retrieved": [], "seconds": 0.0}
-    rows = []
-    for case in cases:
-        row = {"id": case["id"], **answers.get(case["id"], missing)}
-        rows.append(row | grade(case, row, corpus))
+    header = done[0]
     print(f"{args.model}, {args.split} split, blackbox at {header['code']}, "
           f"{header['cpu']}, {header['cores']} cores")
-    print(report(rows))
+    print(report(graded(args.split, done[1:], corpus)))
     return 0
 
 

@@ -2,7 +2,8 @@
 both fused, on the questions that have an answer in the corpus. No LLM.
 
     python evals/retrieval.py --split dev
-    python evals/retrieval.py --split dev --code ../blackbox-before   # another checkout
+    python evals/retrieval.py --split dev --code ../blackbox-before --name before
+    python evals/retrieval.py --gate     # CI: fails if worse than the committed dev run
 
 `--code` measures the blackbox package in that directory against the same
 database and questions. Time windows come from that package's own parser, except
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import statistics
 import subprocess
 import sys
 import time
@@ -20,15 +22,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 K = 20
+# Another CPU can round an embedding differently and swap two close ranks.
+TOLERANCE = 0.01
 MODES = ("keyword", "vector", "hybrid", "hybrid, true window")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--split", choices=["dev", "test"], required=True)
+    parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--code", type=Path, default=ROOT, help="checkout to measure")
     parser.add_argument("--name", default="after", help="label for this run")
     parser.add_argument("--final", action="store_true", help="required to read the test split")
+    parser.add_argument("--gate", action="store_true",
+                        help="compare the dev split with the committed run, write nothing")
     return parser.parse_args()
 
 
@@ -91,8 +97,24 @@ def summary(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def regressions(rows: list[dict], baseline: list[dict]) -> list[str]:
+    """Every mean that is more than TOLERANCE under the committed one."""
+    if {(r["id"], r["mode"]) for r in rows} != {(r["id"], r["mode"]) for r in baseline}:
+        return ["the questions differ from the committed run: run evals/retrieval.py --split dev"]
+    found = []
+    for mode in MODES:
+        for key in ("recall", "rr"):
+            new, old = (statistics.mean(r[key] for r in rs if r["mode"] == mode)
+                        for rs in (rows, baseline))
+            if new < old - TOLERANCE:
+                found.append(f"{mode} {key}: {new:.3f}, was {old:.3f}")
+    return found
+
+
 def main() -> int:
     args = parse_args()
+    if args.gate and args.split != "dev":
+        raise SystemExit("The gate reads the dev split only.")
     if args.split == "test" and not args.final:
         raise SystemExit("The test split is read once, at the end. Pass --final if this is that run.")
     # The measured checkout must win over ours for `blackbox`, and ours for `evals`.
@@ -114,12 +136,17 @@ def main() -> int:
     rows = measure(cases, corpus)
     commit = subprocess.run(["git", "-C", str(args.code), "describe", "--always", "--dirty"],
                             capture_output=True, text=True).stdout.strip()
-    RESULTS.mkdir(exist_ok=True)
     header = {"run": args.name, "split": args.split, "code": commit, **machine()}
-    out.write_text("".join(json.dumps(r) + "\n" for r in [header, *rows]))
     print(f"{args.name}: blackbox at {commit}, {args.split} split, {header['cpu']}, "
           f"{header['cores']} cores")
     print(summary(rows))
+    if args.gate:
+        committed = RESULTS / "retrieval-dev-after.jsonl"
+        worse = regressions(rows, [json.loads(x) for x in committed.read_text().splitlines()[1:]])
+        print("\n".join(f"REGRESSION {w}" for w in worse) or "gate: no regression")
+        return bool(worse)
+    RESULTS.mkdir(exist_ok=True)
+    out.write_text("".join(json.dumps(r) + "\n" for r in [header, *rows]))
     return 0
 
 

@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 import tempfile
 import time
 from pathlib import Path
+
+import pytest
 
 os.environ["BLACKBOX_MODEL_DIR"] = "/nonexistent"  # stub embedder: mechanics only
 
@@ -48,6 +51,7 @@ def test_netflow_parse() -> None:
     print("ok  nettop parse + deltas + threshold + reset")
 
 
+@pytest.mark.skipif(shutil.which("nettop") is None, reason="nettop exists on macOS only")
 async def test_netflow_live() -> None:
     sample = await NetflowCollector()._sample()
     assert sample and all(

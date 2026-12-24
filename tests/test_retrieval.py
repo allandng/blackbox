@@ -83,9 +83,9 @@ def test_window_includes_start_and_excludes_end(store, leg):
 
 @pytest.mark.parametrize("leg", LEGS)
 def test_best_match_comes_first_and_k_is_respected(store, leg):
-    # Inserted worst first and stamped newest-worst, so neither row order nor
-    # recency gives the right answer.
-    rows = [("disk" + " filler" * n, NOW - 60 * (9 - n), 1 - n / 10) for n in range(8, -1, -1)]
+    # Scrambled row order and timestamps, so neither gives the right answer.
+    rows = [("disk" + " filler" * n, NOW - 60 * (1 + (n * 5 + 4) % 9), 1 - n / 10)
+            for n in (4, 7, 1, 8, 0, 5, 2, 6, 3)]
     _insert(store, rows)
     hits = _search(store, leg, since=NOW - HOUR, until=NOW, k=3)
     assert [h["text"].count("filler") for h in hits] == [0, 1, 2]

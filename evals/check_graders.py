@@ -2,8 +2,8 @@
 
     python evals/check_graders.py
 
-evals/cases/grader_check.jsonl holds 374 answers with the verdict each should
-get. A reviewer agent wrote them against an earlier version of the graders,
+evals/cases/grader_check.jsonl holds 378 answers with the verdict each should
+get. Four come from dev runs. A reviewer agent wrote the rest against an earlier version of the graders,
 which were then fixed using these same answers, so real answers will do worse.
 """
 from __future__ import annotations
